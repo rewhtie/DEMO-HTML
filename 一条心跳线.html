@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Heartbeat - Custom Spike Position</title>
+  <style>
+    body {
+      margin: 50px;
+      background: white;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="heartbeatCanvas" width="1000px" height="80"></canvas>
+
+  <script>
+    const canvas = document.getElementById('heartbeatCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // ====== 【关键：你可以自由修改 spikeX】======
+    const spikeX = 150;        // ←←← 三角形顶点的 x 坐标（可设为 100, 400, canvas.width/2 等）
+    // ============================================
+
+    const baseY = 50;          // 基线 y
+    const spikeHeight = 15;    // 尖峰高度
+    const triangleBaseWidth = 20; // 三角形底部宽度
+
+    const totalWidth = canvas.width;
+
+    // 计算三角形左右底点（以顶点 spikeX 为中心）
+    const leftBaseX = spikeX - triangleBaseWidth / 2;
+    const rightBaseX = spikeX + triangleBaseWidth / 2;
+
+    // 安全边界：防止三角形超出画布
+    if (leftBaseX < 0 || rightBaseX > totalWidth) {
+      console.warn('三角形位置超出画布范围，请调整 spikeX');
+    }
+
+    // 样式
+    ctx.strokeStyle = 'grey';
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+
+    // 1. 左侧横线：0 → leftBaseX
+    ctx.beginPath();
+    ctx.moveTo(0, baseY);
+    ctx.lineTo(leftBaseX, baseY);
+    ctx.stroke();
+
+    // 2. 三角形尖峰（无底边）：左底 → 顶点 → 右底
+    ctx.beginPath();
+    ctx.moveTo(leftBaseX, baseY);
+    ctx.lineTo(spikeX, baseY - spikeHeight);
+    ctx.lineTo(rightBaseX, baseY);
+    ctx.stroke(); // 不闭合，无底边
+
+    // 3. 右侧横线：rightBaseX → totalWidth
+    ctx.beginPath();
+    ctx.moveTo(rightBaseX, baseY);
+    ctx.lineTo(totalWidth, baseY);
+    ctx.stroke();
+  </script>
+</body>
+</html>

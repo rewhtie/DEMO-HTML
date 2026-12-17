@@ -2475,7 +2475,7 @@ main { position: relative; z-index: 4; }
         <i></i>
         <span id="linkStatus">LINK · STABLE</span>
       </span>
-      <button class="sound-btn" id="soundToggle" type="button" aria-pressed="true" aria-label="背景音乐开关" title="点击开启或关闭背景音乐">
+      <button class="sound-btn" id="soundToggle" type="button" aria-pressed="true" aria-label="背景音乐开关" title="点击页面任意位置开始播放；此按钮可开启或关闭背景音乐">
         <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <span class="sound-text">音乐</span>
         <span class="sound-state" id="soundState">ON</span>
@@ -3632,12 +3632,13 @@ main { position: relative; z-index: 4; }
     return {
       get supported() { return Boolean(AudioCtor); },
       get playing() { return playing; },
+      get running() { return Boolean(audioCtx && audioCtx.state === "running"); },
       start,
       stop
     };
   }
 
-  const music = createMusic() || { supported: false, playing: false, start: () => false, stop: () => {} };
+  const music = createMusic() || { supported: false, playing: false, running: false, start: () => false, stop: () => {} };
 
   /* ========================================================================
      4. 页面交互状态
@@ -3732,6 +3733,12 @@ main { position: relative; z-index: 4; }
   if (soundButton) {
     soundButton.addEventListener("click", () => {
       if (!music.supported) return;
+      // 页面刚打开、音乐还没真正开始时，第一次点音乐按钮先让它播放；
+      // 之后它才是普通的开关，再点一次才会关闭。
+      if (state.soundOn && !music.playing) {
+        startMusicIfNeeded();
+        return;
+      }
       state.soundOn = !state.soundOn;
       if (state.soundOn) music.start();
       else music.stop();
@@ -3739,6 +3746,29 @@ main { position: relative; z-index: 4; }
     });
   }
   syncSoundUI();
+
+  // 浏览器只允许在用户手势后播放声音：监听整页的第一次点击、触摸或按键。
+  // 音乐按钮自己的点击由它的处理器接管；监听器保留下来，便于某些浏览器
+  // 在首次 resume 未成功时，在后续手势里继续重试。
+  function isSoundButtonOwnGesture(event) {
+    if (!soundButton) return false;
+    const target = event.target;
+    if (!(target instanceof Node) || !soundButton.contains(target)) return false;
+    if (event.type !== "keydown") return true;
+    return event.key === "Enter" || event.key === " " || event.key === "Spacebar";
+  }
+
+  function startMusicOnFirstGesture(event) {
+    if (!state.soundOn || !music.supported) return;
+    if (state.pranking) return;
+    if (isSoundButtonOwnGesture(event)) return;
+    if (music.playing && music.running) return;
+    startMusicIfNeeded();
+  }
+
+  ["pointerdown", "touchstart", "touchend", "keydown", "click"].forEach((type) => {
+    window.addEventListener(type, startMusicOnFirstGesture, { capture: true, passive: true });
+  });
 
   function setScanUI(percent, text) {
     scanPercent.textContent = String(Math.round(percent)).padStart(2, "0");

@@ -1,0 +1,4418 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>圣诞快乐 · 来自月球的礼物</title>
+<meta name="description" content="一份来自月球的圣诞礼物，送给地球上最好的你。">
+<meta name="theme-color" content="#050b11">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23071119'/%3E%3Ccircle cx='32' cy='28' r='15' fill='%23f4efe2'/%3E%3Cpath d='M32 9v9M32 38v9M13 28h9M42 28h9M18.5 14.5l6.4 6.4M39.1 35.1l6.4 6.4M45.5 14.5l-6.4 6.4M24.9 35.1l-6.4 6.4' stroke='%239ef7ef' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='28' r='4' fill='%23d94450'/%3E%3C/svg%3E">
+<style>
+/* ==========================================================================
+   0. 基础变量与重置
+   ========================================================================== */
+:root {
+  --bg: #04090e;
+  --ink: #06121a;
+  --cream: #f4eee2;
+  --paper-ink: #14262d;
+  --ice: #9ef7ef;
+  --ice-strong: #5fe1da;
+  --gold: #ffd38d;
+  --gold-soft: #ffdfae;
+  --red: #ff5c66;
+  --red-deep: #d33a49;
+  --muted: rgba(206, 235, 235, .64);
+  --faint: rgba(196, 232, 231, .42);
+  --line: rgba(158, 244, 235, .14);
+  --header-h: 76px;
+  --wrap: min(1240px, calc(100% - 96px));
+  --sans: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --serif-cn: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "SimSun", serif;
+  --serif: Georgia, "Times New Roman", "Songti SC", serif;
+  --mono: "Cascadia Mono", "Cascadia Code", "SFMono-Regular", "Segoe UI Mono", Consolas, "Liberation Mono", monospace;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --ease-spring: cubic-bezier(.16, .84, .3, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-h) + 18px);
+  scrollbar-gutter: stable;
+  background: var(--bg);
+}
+html.modal-open { overflow: hidden; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background: var(--bg);
+  color: #eef9f8;
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body, button, a { -webkit-tap-highlight-color: transparent; }
+h1, h2, p, ul, dl, dd { margin: 0; }
+ul { padding: 0; list-style: none; }
+a { color: inherit; text-decoration: none; }
+button { color: inherit; font: inherit; }
+svg { display: block; }
+img, canvas { max-width: 100%; }
+
+::selection { background: rgba(255, 108, 117, .38); color: #fff; }
+
+:focus-visible {
+  outline: 2px solid var(--ice);
+  outline-offset: 4px;
+}
+
+.sr-only {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ==========================================================================
+   1. 背景：深空、星雪画布、月面地平线、颗粒
+   ========================================================================== */
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(1100px 760px at 78% 38%, rgba(44, 152, 163, .20), transparent 64%),
+    radial-gradient(900px 620px at 6% 88%, rgba(188, 48, 61, .12), transparent 64%),
+    radial-gradient(720px 480px at 50% 0%, rgba(255, 211, 141, .055), transparent 62%),
+    linear-gradient(180deg, #040a10 0%, #07151d 46%, #0a1b21 100%);
+}
+
+#sky {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.horizon {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  width: 100%;
+  height: clamp(220px, 36vh, 380px);
+  pointer-events: none;
+  opacity: .94;
+}
+
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: .055;
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.65'/%3E%3C/svg%3E");
+}
+
+/* ==========================================================================
+   2. 顶部导航
+   ========================================================================== */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  background: rgba(4, 10, 15, .55);
+  border-bottom: 1px solid rgba(158, 244, 235, .075);
+  -webkit-backdrop-filter: blur(18px) saturate(1.15);
+  backdrop-filter: blur(18px) saturate(1.15);
+}
+
+.header-inner {
+  width: var(--wrap);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  color: #f2fbfa;
+  border-radius: 10px;
+}
+.brand-mark {
+  color: rgba(205, 246, 243, .86);
+  transition: transform .5s var(--ease);
+}
+.brand:hover .brand-mark { transform: rotate(30deg); }
+.brand-copy { display: flex; flex-direction: column; line-height: 1.35; }
+.brand-copy strong {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .22em;
+}
+.brand-copy span {
+  margin-top: 2px;
+  font-size: 10.5px;
+  color: rgba(185, 225, 224, .48);
+  letter-spacing: .10em;
+}
+
+.header-tools { display: flex; align-items: center; gap: 18px; }
+
+.link-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .14em;
+  color: rgba(184, 226, 225, .46);
+  white-space: nowrap;
+}
+.link-status i {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--ice-strong);
+  box-shadow: 0 0 10px rgba(95, 225, 218, .8);
+  animation: statusPulse 2.6s ease-in-out infinite;
+}
+.link-status.is-delivered { color: rgba(255, 218, 164, .72); }
+.link-status.is-delivered i { background: var(--gold); box-shadow: 0 0 10px rgba(255, 211, 141, .8); }
+
+.sound-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(158, 244, 235, .15);
+  background: rgba(7, 21, 29, .5);
+  color: rgba(226, 248, 246, .82);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: .11em;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color .3s, background .3s, color .3s, transform .3s;
+}
+.sound-btn:hover { border-color: rgba(158, 244, 235, .32); background: rgba(13, 35, 44, .7); color: #fff; }
+.sound-btn:active { transform: scale(.98); }
+.sound-text { font-family: var(--sans); font-size: 12px; letter-spacing: .06em; }
+.sound-state { color: var(--gold); font-size: 9px; }
+.sound-btn:not(.is-on) .sound-state { color: rgba(183, 217, 217, .35); }
+.sound-btn:not(.is-on) { color: rgba(204, 232, 232, .55); }
+
+.eq {
+  width: 14px; height: 14px;
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+}
+.eq i {
+  width: 2px; height: 4px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: .48;
+  transition: height .3s;
+}
+.sound-btn.is-on .eq i:nth-child(1) { height: 6px; }
+.sound-btn.is-on .eq i:nth-child(2) { height: 10px; }
+.sound-btn.is-on .eq i:nth-child(3) { height: 7px; }
+.sound-btn.is-on .eq i:nth-child(4) { height: 12px; }
+.sound-btn.is-on .eq i { opacity: .86; }
+.sound-btn.is-on.is-playing .eq i { animation: eqBounce .8s ease-in-out infinite alternate; }
+.sound-btn.is-on.is-playing .eq i:nth-child(1) { animation-delay: -.15s; }
+.sound-btn.is-on.is-playing .eq i:nth-child(2) { animation-delay: -.42s; }
+.sound-btn.is-on.is-playing .eq i:nth-child(3) { animation-delay: -.28s; }
+.sound-btn.is-on.is-playing .eq i:nth-child(4) { animation-delay: -.05s; }
+
+/* ==========================================================================
+   3. 首屏
+   ========================================================================== */
+main { position: relative; z-index: 4; }
+
+.hero {
+  position: relative;
+  min-height: calc(100svh - var(--header-h));
+  display: flex;
+  align-items: center;
+  padding: clamp(34px, 5vh, 64px) 0 clamp(44px, 7vh, 84px);
+}
+
+.hero-inner {
+  width: var(--wrap);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, .94fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 64px);
+}
+
+.hero-copy { position: relative; min-width: 0; }
+.hero-copy > * { animation: riseIn .82s var(--ease) both; }
+.hero-copy > :nth-child(1) { animation-delay: .05s; }
+.hero-copy > :nth-child(2) { animation-delay: .12s; }
+.hero-copy > :nth-child(3) { animation-delay: .2s; }
+.hero-copy > :nth-child(4) { animation-delay: .26s; }
+.hero-copy > :nth-child(5) { animation-delay: .32s; }
+.hero-copy > :nth-child(6) { animation-delay: .38s; }
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: .19em;
+  color: rgba(190, 238, 235, .68);
+  text-transform: uppercase;
+}
+.eyebrow-dot {
+  flex: 0 0 auto;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold), var(--red));
+  box-shadow: 0 0 14px rgba(255, 120, 112, .7);
+}
+.eyebrow-slash { color: rgba(255, 255, 255, .25); margin: 0 1px; }
+
+.hero-title {
+  margin-top: 22px;
+  font-weight: 900;
+  line-height: 1;
+}
+.hero-title-cn {
+  display: block;
+  font-family: var(--sans);
+  font-size: clamp(76px, 9vw, 134px);
+  font-weight: 900;
+  line-height: .98;
+  letter-spacing: -.035em;
+  color: #f4fffd;
+  padding-bottom: .05em;
+  filter: drop-shadow(0 18px 48px rgba(255, 98, 110, .16));
+}
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .hero-title-cn {
+    background: linear-gradient(104deg, #ffffff 0%, #e4fffb 26%, #b9f1ec 44%, #ffd693 67%, #ff9b7d 82%, #ff6570 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+}
+.hero-title-en {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  margin-top: 15px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(25px, 2.55vw, 38px);
+  line-height: 1.25;
+  letter-spacing: .025em;
+  color: var(--gold-soft);
+}
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .hero-title-en {
+    background: linear-gradient(90deg, rgba(255, 228, 182, .98), rgba(255, 161, 132, .96));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+}
+.hero-title-en::before {
+  content: "✦";
+  margin-right: .42em;
+  font-style: normal;
+  font-size: .52em;
+  vertical-align: .25em;
+  color: var(--gold);
+  -webkit-text-fill-color: var(--gold);
+}
+.hero-title-en::after {
+  content: "✦";
+  margin-left: .42em;
+  font-style: normal;
+  font-size: .52em;
+  vertical-align: .25em;
+  color: var(--gold);
+  -webkit-text-fill-color: var(--gold);
+}
+
+.dedication {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 11px;
+  margin-top: 26px;
+}
+.dedication-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .22em;
+  color: rgba(255, 211, 141, .68);
+}
+.dedication-name {
+  position: relative;
+  font-size: clamp(20px, 1.75vw, 25px);
+  font-weight: 600;
+  line-height: 1.45;
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+.dedication-name::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0;
+  bottom: -.08em;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgba(255, 211, 141, .75), rgba(255, 92, 102, .3) 65%, transparent);
+}
+
+.lede {
+  max-width: 500px;
+  margin-top: 15px;
+  font-size: clamp(15px, 1.25vw, 17px);
+  line-height: 1.95;
+  letter-spacing: .015em;
+  color: rgba(224, 242, 243, .76);
+}
+
+.hero-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  margin-top: 30px;
+}
+
+.primary-btn {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 58px;
+  padding: 0 20px 0 23px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .25);
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ff6e76 0%, #e04351 54%, #c02e3e 100%);
+  color: #fff;
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: .02em;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow:
+    0 18px 38px rgba(207, 48, 62, .28),
+    0 1px 0 rgba(255, 255, 255, .28) inset;
+  transition: transform .35s var(--ease), box-shadow .35s var(--ease), filter .35s var(--ease), opacity .3s;
+}
+.primary-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, .26) 44%, transparent 64%);
+  transform: translateX(-130%);
+  transition: transform .8s var(--ease);
+}
+.primary-btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.045);
+  box-shadow:
+    0 24px 48px rgba(207, 48, 62, .35),
+    0 1px 0 rgba(255, 255, 255, .32) inset;
+}
+.primary-btn:hover::before { transform: translateX(120%); }
+.primary-btn:active { transform: translateY(0) scale(.988); }
+.primary-btn[aria-disabled="true"] { cursor: progress; opacity: .76; transform: none; }
+.primary-btn[aria-disabled="true"]::before { display: none; }
+.btn-gift { flex: 0 0 auto; width: 20px; height: 20px; }
+.btn-arrow {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 29px; height: 29px;
+  margin-left: 2px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .16);
+  font-size: 17px;
+  line-height: 1;
+  transition: transform .35s var(--ease), background .35s;
+}
+.primary-btn:hover .btn-arrow { transform: translateX(3px); background: rgba(255, 255, 255, .23); }
+.primary-btn.is-busy .btn-arrow { animation: arrowBusy 1s ease-in-out infinite; }
+
+.scroll-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(158, 244, 235, .16);
+  color: rgba(201, 232, 231, .66);
+  font-size: 12.5px;
+  letter-spacing: .05em;
+  transition: color .3s, border-color .3s;
+}
+.scroll-link span { display: inline-block; font-family: var(--mono); font-size: 11px; animation: nudgeDown 2.2s ease-in-out infinite; }
+.scroll-link:hover { color: #fff; border-color: rgba(158, 244, 235, .42); }
+
+.hero-note {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+  font-size: 12px;
+  line-height: 1.7;
+  letter-spacing: .045em;
+  color: rgba(176, 216, 216, .55);
+}
+.note-dot {
+  flex: 0 0 auto;
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 12px rgba(255, 211, 141, .72);
+}
+
+/* ==========================================================================
+   4. 右侧：月球圣诞雪景球
+   ========================================================================== */
+.scene {
+  --orb-size: min(100%, 452px, 50vh, 78vw);
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  animation: sceneIn 1.15s var(--ease) .18s both;
+}
+@supports (height: 100svh) {
+  .scene { --orb-size: min(100%, 452px, 50svh, 78vw); }
+}
+
+.hud {
+  position: absolute;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  pointer-events: none;
+  font-family: var(--mono);
+  line-height: 1.45;
+  text-transform: uppercase;
+}
+.hud-k { font-size: 10px; letter-spacing: .15em; color: rgba(196, 242, 238, .78); }
+.hud-v { font-size: 8.5px; letter-spacing: .17em; color: rgba(154, 199, 199, .4); }
+.hud-tl { top: 2px; left: 0; }
+.hud-tr { top: 2px; right: 0; text-align: right; }
+.hud-bl { bottom: 62px; left: 0; }
+.hud-br { bottom: 62px; right: 0; text-align: right; }
+
+.globe-wrap {
+  position: relative;
+  width: var(--orb-size);
+  margin-top: 18px;
+}
+
+.orb-aura {
+  position: absolute;
+  left: 50%;
+  top: 44.45%;
+  z-index: 0;
+  width: 114%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(93, 227, 220, .23) 0%, rgba(93, 227, 220, .085) 37%, transparent 68%);
+  filter: blur(12px);
+  animation: auraBreathe 6.5s ease-in-out infinite;
+}
+
+.orbit-rings {
+  position: absolute;
+  left: 50%;
+  top: 44.45%;
+  z-index: 0;
+  width: 148%;
+  height: auto;
+  transform: translate(-50%, -50%);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.globe-stage {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  aspect-ratio: 1 / 1.125;
+}
+
+.orb {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 50%;
+  background: #07151e;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow:
+    0 38px 80px rgba(0, 0, 0, .5),
+    0 0 76px rgba(74, 203, 199, .13),
+    inset 0 0 0 1px rgba(255, 255, 255, .16),
+    inset 0 0 58px rgba(0, 0, 0, .38);
+  transition: transform .55s var(--ease-spring), box-shadow .55s var(--ease), filter .4s var(--ease);
+  will-change: transform;
+}
+.orb:hover {
+  transform: scale(1.018);
+  box-shadow:
+    0 46px 92px rgba(0, 0, 0, .54),
+    0 0 100px rgba(104, 231, 224, .25),
+    inset 0 0 0 1px rgba(255, 255, 255, .27),
+    inset 0 0 58px rgba(0, 0, 0, .34);
+}
+.orb:active { transform: scale(.996); }
+.orb[aria-disabled="true"] { cursor: progress; transform: none; filter: saturate(.82) brightness(.86); }
+
+.orb-art {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.orb-snow {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.orb-snow i {
+  position: absolute;
+  top: -6%;
+  left: var(--x, 50%);
+  width: var(--r, 3px);
+  height: var(--r, 3px);
+  border-radius: 50%;
+  background: rgba(242, 255, 252, .88);
+  box-shadow: 0 0 6px rgba(196, 255, 249, .55);
+  opacity: 0;
+  animation: orbSnow var(--d, 8s) linear var(--delay, 0s) infinite;
+}
+@keyframes orbSnow {
+  0% { top: -6%; transform: translateX(0); opacity: 0; }
+  10% { opacity: var(--o, .7); }
+  84% { opacity: var(--o, .7); }
+  100% { top: 104%; transform: translateX(var(--drift, 12px)); opacity: 0; }
+}
+
+.orb-glare {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  border-radius: 50%;
+  pointer-events: none;
+  background: linear-gradient(135deg, rgba(255, 255, 255, .14) 0%, rgba(255, 255, 255, 0) 26%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, .17),
+    inset 18px 26px 40px rgba(255, 255, 255, .07),
+    inset -28px -40px 70px rgba(0, 8, 12, .46);
+}
+.orb-glare::before {
+  content: "";
+  position: absolute;
+  top: 5.4%;
+  left: 11%;
+  width: 36%;
+  height: 17%;
+  border-top: 2px solid rgba(255, 255, 255, .5);
+  border-radius: 50%;
+  transform: rotate(-26deg);
+  filter: blur(.4px);
+  opacity: .82;
+}
+.orb-glare::after {
+  content: "";
+  position: absolute;
+  right: 10%;
+  bottom: 17%;
+  width: 12%;
+  height: 12%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, .26), transparent 70%);
+  filter: blur(2px);
+}
+
+/* 扫描遮罩 */
+.scan-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 42%, rgba(9, 38, 47, .66), rgba(2, 10, 15, .88));
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .35s var(--ease), visibility .35s;
+}
+.is-scanning .scan-overlay { opacity: 1; visibility: visible; }
+
+.scan-ring {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 49%;
+  aspect-ratio: 1;
+  border: 1px solid rgba(158, 244, 235, .2);
+  border-radius: 50%;
+  box-shadow: 0 0 46px rgba(95, 225, 218, .08) inset;
+}
+.scan-ring::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 1.5px solid transparent;
+  border-top-color: var(--ice);
+  border-right-color: rgba(158, 244, 235, .35);
+  border-radius: 50%;
+  animation: spin 1.7s linear infinite;
+}
+.scan-ring::after {
+  content: "";
+  position: absolute;
+  inset: 12%;
+  border: 1px dashed rgba(158, 244, 235, .22);
+  border-radius: 50%;
+  animation: spin 7s linear infinite reverse;
+}
+.scan-percent {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  font-family: var(--mono);
+  color: #f2fffd;
+  line-height: 1;
+  text-shadow: 0 0 22px rgba(126, 241, 232, .45);
+}
+.scan-percent b { font-size: clamp(30px, 5vw, 48px); font-weight: 500; letter-spacing: -.04em; }
+.scan-percent small { font-size: 12px; color: rgba(197, 240, 236, .6); }
+.scan-tag {
+  margin-top: 3px;
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: .24em;
+  color: rgba(186, 231, 228, .48);
+}
+.scan-beam {
+  position: absolute;
+  top: 10%;
+  left: -15%;
+  width: 130%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(175, 255, 247, .96) 48%, transparent);
+  box-shadow: 0 0 20px rgba(136, 250, 240, .82);
+  animation: scanSweep 1.8s cubic-bezier(.45, 0, .55, 1) infinite;
+}
+
+/* 底座 */
+.globe-base {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  z-index: 3;
+  width: 70%;
+  aspect-ratio: 3.6 / 1;
+  transform: translateX(-50%);
+  pointer-events: none;
+  filter: drop-shadow(0 24px 28px rgba(0, 0, 0, .45));
+}
+.base-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  width: 100%;
+  height: 52%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 35% 22%, #effcf8 0%, #a7c4c4 22%, #5f858a 48%, #264650 75%, #0d2028 100%);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .4), inset 0 2px 3px rgba(255, 255, 255, .5);
+}
+.base-top::before {
+  content: "";
+  position: absolute;
+  inset: 12% 4%;
+  border: 1px solid rgba(255, 255, 255, .18);
+  border-radius: 50%;
+}
+.base-body {
+  position: absolute;
+  top: 23%;
+  left: 4%;
+  bottom: 0;
+  z-index: 1;
+  width: 92%;
+  overflow: hidden;
+  border-radius: 0 0 46% 46% / 0 0 58% 58%;
+  background: linear-gradient(100deg, #07151b 0%, #16343e 18%, #5d8186 40%, #b1caca 52%, #4e7077 66%, #15313a 84%, #061319 100%);
+  box-shadow: inset 0 6px 8px rgba(255, 255, 255, .09), inset 0 -8px 16px rgba(0, 0, 0, .4);
+}
+.base-body::before {
+  content: "";
+  position: absolute;
+  top: 11%;
+  left: 10%;
+  right: 10%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 222, 161, .68), transparent);
+}
+.base-body::after {
+  content: "";
+  position: absolute;
+  right: 12%;
+  bottom: 0;
+  left: 12%;
+  height: 24%;
+  background: radial-gradient(ellipse at 50% 100%, rgba(101, 225, 216, .19), transparent 70%);
+}
+.base-label {
+  position: absolute;
+  right: 0;
+  bottom: 13%;
+  left: 0;
+  z-index: 4;
+  font-family: var(--mono);
+  font-size: clamp(7px, .9vw, 9px);
+  line-height: 1;
+  letter-spacing: .25em;
+  text-align: center;
+  color: #ffe2a7;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .9);
+  white-space: nowrap;
+}
+.base-bow {
+  position: absolute;
+  top: -27%;
+  left: 50%;
+  z-index: 5;
+  width: 27%;
+  height: auto;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 5px 6px rgba(0, 0, 0, .4));
+}
+
+.globe-under {
+  width: 100%;
+  margin-top: 12px;
+  text-align: center;
+}
+.globe-hint {
+  min-height: 22px;
+  font-size: 12px;
+  line-height: 1.8;
+  letter-spacing: .075em;
+  color: rgba(190, 230, 229, .52);
+  transition: color .3s;
+}
+.is-scanning .globe-hint { color: rgba(210, 250, 245, .88); }
+.scan-track {
+  width: min(220px, 58%);
+  height: 2px;
+  margin: 11px auto 0;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgba(158, 244, 235, .1);
+  opacity: 0;
+  transition: opacity .3s;
+}
+.scan-track.is-active { opacity: 1; }
+.scan-track span {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--ice), var(--gold) 62%, var(--red));
+  transition: width .55s var(--ease);
+}
+
+/* ==========================================================================
+   5. 便签区
+   ========================================================================== */
+.letter {
+  position: relative;
+  padding: clamp(50px, 9vw, 110px) 0 30px;
+}
+.letter-inner {
+  width: var(--wrap);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, .84fr) minmax(0, 1.16fr);
+  align-items: start;
+  gap: clamp(34px, 6vw, 84px);
+}
+.letter-intro { padding-top: 12px; }
+.letter-intro .eyebrow { margin-bottom: 22px; }
+.letter-intro h2 {
+  font-family: var(--serif-cn);
+  font-size: clamp(34px, 3.55vw, 52px);
+  font-weight: 700;
+  line-height: 1.44;
+  letter-spacing: -.015em;
+  color: #f8fffe;
+}
+.letter-intro h2 em {
+  font-style: normal;
+  color: var(--gold);
+  background: linear-gradient(100deg, var(--gold), #ff9e83);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.letter-desc {
+  max-width: 405px;
+  margin-top: 20px;
+  font-size: 15px;
+  line-height: 1.95;
+  color: rgba(211, 235, 235, .66);
+}
+.manifest {
+  max-width: 420px;
+  margin-top: 34px;
+  padding-top: 19px;
+  border-top: 1px solid var(--line);
+}
+.manifest-title {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: .18em;
+  color: rgba(189, 232, 230, .46);
+  text-transform: uppercase;
+}
+.manifest ul { margin-top: 8px; }
+.manifest li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px dashed rgba(158, 244, 235, .1);
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: rgba(211, 236, 235, .75);
+}
+.manifest li b {
+  flex: 0 0 auto;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .04em;
+  color: var(--gold);
+}
+
+.letter-side { min-width: 0; }
+
+.note-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(28px, 3.6vw, 48px) clamp(26px, 4vw, 54px) clamp(26px, 3.6vw, 44px) clamp(38px, 5.1vw, 68px);
+  border-radius: 5px 22px 22px 22px;
+  background:
+    linear-gradient(135deg, #fbf7ee 0%, #f3ecde 54%, #eae0ce 100%);
+  color: var(--paper-ink);
+  box-shadow:
+    0 36px 90px rgba(0, 0, 0, .46),
+    0 1px 0 rgba(255, 255, 255, .7) inset,
+    0 0 0 1px rgba(255, 255, 255, .35);
+  transform: rotate(-.35deg);
+}
+.note-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: .22;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+}
+.note-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: clamp(22px, 3vw, 40px);
+  width: 1px;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(184, 62, 59, .28) 10%, rgba(184, 62, 59, .28) 90%, transparent);
+}
+
+.note-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(20, 38, 45, .14);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: .14em;
+  color: #8b897d;
+  text-transform: uppercase;
+}
+.note-head b { color: #1d353c; font-weight: 600; }
+.note-to { overflow-wrap: anywhere; }
+
+.note-message {
+  margin-top: clamp(22px, 2.8vw, 34px);
+  font-size: clamp(16.5px, 1.45vw, 19.5px);
+  line-height: 2.08;
+  letter-spacing: .012em;
+  color: #172d34;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.note-ps {
+  margin-top: 20px;
+  padding-left: 14px;
+  border-left: 2px solid rgba(186, 63, 60, .5);
+  font-size: 13.5px;
+  line-height: 1.85;
+  color: #6c6e63;
+  white-space: pre-line;
+}
+.note-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-top: clamp(24px, 3vw, 36px);
+}
+.note-from {
+  font-size: 16px;
+  line-height: 1.6;
+  color: #44575c;
+}
+.note-from b { color: #152b32; font-weight: 600; }
+.note-seal {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 68px;
+  height: 68px;
+  border: 2px solid rgba(181, 57, 56, .78);
+  border-radius: 50%;
+  color: #b13c3b;
+  font-family: var(--mono);
+  line-height: 1.1;
+  transform: rotate(-9deg);
+  box-shadow: 0 0 0 3px rgba(181, 57, 56, .08) inset;
+  opacity: .9;
+}
+.note-seal span { font-size: 21px; line-height: 1; }
+.note-seal small { margin-top: 4px; font-size: 6.5px; letter-spacing: .12em; white-space: nowrap; }
+
+.letter-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px 24px;
+  margin-top: 19px;
+}
+.ghost-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 21px;
+  border: 1px solid rgba(158, 244, 235, .2);
+  border-radius: 999px;
+  background: rgba(7, 20, 27, .5);
+  color: var(--ice);
+  font-size: 12.5px;
+  letter-spacing: .04em;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background .3s, border-color .3s, color .3s, transform .3s;
+}
+.ghost-btn:hover { background: rgba(14, 40, 48, .75); border-color: rgba(158, 244, 235, .42); color: #fff; transform: translateY(-1px); }
+.ghost-btn:active { transform: translateY(0); }
+.text-link {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .12em;
+  color: rgba(190, 227, 226, .5);
+  border-bottom: 1px solid transparent;
+  padding: 8px 0;
+  transition: color .3s, border-color .3s;
+}
+.text-link:hover { color: #fff; border-color: rgba(158, 244, 235, .3); }
+
+.site-footer {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 9px 24px;
+  width: var(--wrap);
+  margin: 78px auto 0;
+  padding: 22px 0 32px;
+  border-top: 1px solid rgba(158, 244, 235, .085);
+  font-family: var(--mono);
+  font-size: 9px;
+  line-height: 1.8;
+  letter-spacing: .11em;
+  color: rgba(181, 219, 219, .35);
+  text-transform: uppercase;
+}
+
+/* ==========================================================================
+   6. 礼物票券弹窗
+   ========================================================================== */
+.gift-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(940px, calc(100vw - 30px));
+  max-width: none;
+  max-height: none;
+  padding: 24px 20px;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  color: var(--paper-ink);
+  font-family: var(--sans);
+}
+.gift-dialog::backdrop {
+  background: rgba(2, 7, 11, .8);
+  -webkit-backdrop-filter: blur(11px) saturate(.8);
+  backdrop-filter: blur(11px) saturate(.8);
+  animation: backdropIn .38s ease both;
+}
+.gift-dialog.is-closing::backdrop { animation: backdropOut .22s ease both; }
+
+.confetti-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  overflow: hidden;
+  pointer-events: none;
+}
+.confetti {
+  position: absolute;
+  top: -14vh;
+  left: var(--x, 50vw);
+  width: var(--w, 8px);
+  height: var(--h, 14px);
+  border-radius: 2px;
+  background: var(--color, #ffd38d);
+  opacity: 0;
+  animation: confettiFall var(--dur, 3.4s) cubic-bezier(.22, .6, .36, 1) var(--delay, 0s) forwards;
+}
+.confetti:nth-child(3n) { border-radius: 999px; }
+
+.ticket {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 218px;
+  max-height: calc(100svh - 72px);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #fbf7ee 0%, #f3ecde 56%, #e9dfcd 100%);
+  box-shadow:
+    0 50px 130px rgba(0, 0, 0, .58),
+    0 0 0 1px rgba(255, 255, 255, .4) inset;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(14, 37, 45, .25) transparent;
+  opacity: 0;
+  transform: translateY(28px) scale(.955) rotate(-.55deg);
+  transform-origin: 50% 62%;
+  transition: opacity .28s ease, transform .44s var(--ease-spring);
+  will-change: transform, opacity;
+}
+.gift-dialog.is-open .ticket { opacity: 1; transform: none; }
+.gift-dialog.is-closing .ticket { opacity: 0; transform: translateY(18px) scale(.97); transition-duration: .2s; }
+
+.ticket-main {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  padding: clamp(26px, 3.4vw, 38px) clamp(24px, 3.6vw, 40px) clamp(24px, 3vw, 34px);
+}
+
+.ticket-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.ticket-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ticket-logo {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: #102c35;
+  color: #f7f1e4;
+}
+.ticket-brandtext { display: flex; flex-direction: column; line-height: 1.45; min-width: 0; }
+.ticket-brandtext b {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: .17em;
+  color: #17343c;
+}
+.ticket-brandtext small { font-size: 10px; letter-spacing: .04em; color: #89877a; }
+.ticket-no {
+  flex: 0 0 auto;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .13em;
+  color: #8e8b7f;
+  white-space: nowrap;
+}
+
+.ticket-kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: clamp(24px, 3vw, 34px);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1.6;
+  letter-spacing: .17em;
+  color: #b63e3a;
+}
+.ticket-kicker::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 24px; height: 1px;
+  background: currentColor;
+}
+.ticket-kicker span { opacity: .55; }
+
+.ticket-title-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 7px;
+}
+.ticket-title-row h2 {
+  font-size: clamp(33px, 4vw, 46px);
+  font-weight: 900;
+  line-height: 1.26;
+  letter-spacing: -.03em;
+  color: #0f262f;
+}
+.game-en {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .19em;
+  color: #9a8d72;
+}
+.ticket-sub {
+  margin-top: 9px;
+  font-size: 12.5px;
+  line-height: 1.7;
+  letter-spacing: .045em;
+  color: #5c6d70;
+}
+.ticket-sub span {
+  margin-left: 7px;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .15em;
+  color: #a09682;
+}
+
+.key-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 17px;
+  padding: 15px 16px 15px 21px;
+  overflow: hidden;
+  border-radius: 14px;
+  background:
+    radial-gradient(220px 110px at 12% 0%, rgba(95, 225, 218, .16), transparent 70%),
+    linear-gradient(135deg, #102a34 0%, #081a21 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, .085),
+    0 14px 28px rgba(7, 24, 31, .22);
+}
+.key-box::after {
+  content: "";
+  position: absolute;
+  top: 0; right: 18%; left: 18%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 222, 166, .5), transparent);
+  pointer-events: none;
+}
+.key-code {
+  min-width: 0;
+  font-family: var(--mono);
+  font-size: clamp(18px, 2.15vw, 27px);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: .075em;
+  color: #ffe3ac;
+  text-shadow: 0 0 24px rgba(255, 211, 141, .25);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  -webkit-user-select: all;
+  user-select: all;
+}
+.key-code span { display: inline; }
+
+.copy-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 17px;
+  border: 1px solid rgba(255, 255, 255, .2);
+  border-radius: 10px;
+  background: linear-gradient(135deg, #ff6d75 0%, #db3e4b 100%);
+  color: #fff;
+  font-family: var(--sans);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: .02em;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 8px 18px rgba(194, 46, 59, .24), inset 0 1px 0 rgba(255, 255, 255, .2);
+  transition: transform .25s var(--ease), filter .25s, background .3s, box-shadow .3s;
+}
+.copy-btn:hover { transform: translateY(-1px); filter: brightness(1.05); }
+.copy-btn:active { transform: translateY(0) scale(.98); }
+.copy-btn.is-copied {
+  background: linear-gradient(135deg, #199b8c 0%, #0e756f 100%);
+  box-shadow: 0 8px 18px rgba(15, 117, 111, .24), inset 0 1px 0 rgba(255, 255, 255, .2);
+}
+.copy-btn:disabled { opacity: .55; cursor: not-allowed; transform: none; filter: grayscale(.3); }
+.copy-btn svg { width: 16px; height: 16px; flex: 0 0 auto; }
+.copy-btn .icon-check { display: none; }
+.copy-btn.is-copied .icon-copy { display: none; }
+.copy-btn.is-copied .icon-check { display: block; }
+
+.ticket-hint {
+  margin-top: 9px;
+  font-size: 11.5px;
+  line-height: 1.7;
+  color: #8b8a7e;
+}
+
+.ticket-note {
+  margin-top: clamp(18px, 2.4vw, 26px);
+  padding: 14px 17px 14px 17px;
+  border-left: 2px solid rgba(184, 61, 57, .55);
+  border-radius: 0 10px 10px 0;
+  background: rgba(184, 61, 57, .045);
+}
+.ticket-note p {
+  font-size: 13px;
+  line-height: 1.88;
+  color: #43555a;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.ticket-note .ticket-ps { margin-top: 6px; font-size: 12px; color: #858477; }
+
+.ticket-foot {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 7px 16px;
+  margin-top: clamp(18px, 2.4vw, 25px);
+  font-family: var(--mono);
+  font-size: 9px;
+  line-height: 1.7;
+  letter-spacing: .1em;
+  color: #8d8a7e;
+  text-transform: uppercase;
+}
+.ticket-foot b { color: #20383e; font-weight: 600; overflow-wrap: anywhere; }
+
+.ticket-stub {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+  min-width: 0;
+  padding: 30px 23px 24px;
+  border-left: 1px dashed rgba(14, 37, 45, .22);
+  background:
+    linear-gradient(180deg, rgba(27, 57, 65, .065), rgba(27, 57, 65, .025));
+}
+.ticket-stub::before,
+.ticket-stub::after {
+  content: "";
+  position: absolute;
+  left: -12px;
+  z-index: 4;
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: #050c11;
+  pointer-events: none;
+}
+.ticket-stub::before { top: -12px; }
+.ticket-stub::after { bottom: 0; height: 12px; border-radius: 12px 12px 0 0; }
+
+.stub-top {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: .18em;
+  color: #1c363e;
+}
+.stub-top span {
+  font-family: var(--sans);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: .08em;
+  color: #8d897b;
+}
+.stub-date { display: flex; align-items: flex-start; gap: 10px; }
+.stub-date strong {
+  font-family: var(--serif);
+  font-size: clamp(62px, 6.4vw, 78px);
+  font-weight: 700;
+  line-height: .8;
+  letter-spacing: -.055em;
+  color: #102830;
+}
+.stub-date > span {
+  padding-top: 4px;
+  font-family: var(--mono);
+  font-size: 10px;
+  line-height: 1.65;
+  letter-spacing: .13em;
+  color: #74756b;
+}
+.stub-route {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 0;
+  border-top: 1px dashed rgba(14, 37, 45, .18);
+  border-bottom: 1px dashed rgba(14, 37, 45, .18);
+}
+.stub-route div { display: flex; flex-direction: column; line-height: 1.4; }
+.stub-route small {
+  font-family: var(--mono);
+  font-size: 7.5px;
+  letter-spacing: .15em;
+  color: #989486;
+}
+.stub-route b { font-size: 14px; font-weight: 600; color: #1b3239; }
+.stub-arrow { color: #b34c45; font-family: var(--mono); font-size: 15px; }
+
+.stub-fields { display: flex; flex-direction: column; gap: 10px; }
+.stub-fields > div { display: flex; flex-direction: column; gap: 2px; }
+.stub-fields .stub-two { flex-direction: row; gap: 18px; }
+.stub-fields .stub-two > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.stub-fields dt {
+  font-family: var(--mono);
+  font-size: 7.5px;
+  line-height: 1.5;
+  letter-spacing: .15em;
+  color: #989486;
+}
+.stub-fields dd {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: #1b3239;
+  overflow-wrap: anywhere;
+}
+
+.barcode { margin-top: auto; padding-top: 5px; }
+.barcode svg { width: 100%; height: 42px; }
+.stub-id {
+  font-family: var(--mono);
+  font-size: 7px;
+  line-height: 1.6;
+  letter-spacing: .1em;
+  color: #a09b8b;
+  text-align: center;
+  text-transform: uppercase;
+}
+.stub-stamp {
+  position: absolute;
+  right: -14px;
+  top: 92px;
+  z-index: -1;
+  display: grid;
+  place-items: center;
+  width: 92px; height: 92px;
+  border: 2px solid rgba(181, 57, 56, .28);
+  border-radius: 50%;
+  color: rgba(181, 57, 56, .38);
+  font-family: var(--mono);
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 1.6;
+  letter-spacing: .12em;
+  text-align: center;
+  transform: rotate(-14deg);
+  pointer-events: none;
+}
+
+.dialog-close {
+  position: absolute;
+  top: -13px;
+  right: -13px;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  width: 44px; height: 44px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, .22);
+  border-radius: 50%;
+  background: #0b1d25;
+  color: #f6f1e5;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 14px 28px rgba(0, 0, 0, .38);
+  transition: background .3s, transform .3s var(--ease), color .3s;
+}
+.dialog-close:hover { background: #17343d; transform: rotate(5deg); color: #fff; }
+.dialog-close:active { transform: scale(.95); }
+
+/* ==========================================================================
+   6A. 太空 EVA 恶搞弹窗
+   ========================================================================== */
+.prank-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: #03080f;
+  color: #e9fbf9;
+  font-family: var(--mono);
+  z-index: 200;
+}
+.prank-dialog::backdrop { background: #01050a; }
+
+.prank-scene {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(1100px 700px at 76% 24%, rgba(50, 122, 196, .22), transparent 62%),
+    radial-gradient(900px 620px at 10% 92%, rgba(140, 160, 180, .18), transparent 58%),
+    linear-gradient(180deg, #03080e 0%, #06131b 58%, #0a171d 100%);
+}
+.prank-space, .prank-stars, .prank-earth, .prank-moon, .prank-reticle,
+.prank-visor, .prank-glare, .prank-scanlines {
+  position: absolute;
+  pointer-events: none;
+}
+.prank-space { inset: 0; z-index: 0; }
+.prank-stars {
+  inset: 0;
+  z-index: 1;
+  opacity: .7;
+  background-image:
+    radial-gradient(circle, rgba(238, 255, 253, .85) 0 1px, transparent 1.6px),
+    radial-gradient(circle, rgba(238, 255, 253, .5) 0 1px, transparent 1.5px),
+    radial-gradient(circle, rgba(255, 241, 214, .7) 0 1.2px, transparent 1.7px);
+  background-size: 137px 173px, 211px 251px, 313px 283px;
+  background-position: 14px 31px, 72px 118px, 160px 60px;
+  animation: prankTwinkle 5.5s ease-in-out infinite alternate;
+}
+.prank-earth {
+  right: 6%;
+  top: 10%;
+  z-index: 1;
+  width: clamp(120px, 18vw, 230px);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+  opacity: .82;
+  background:
+    radial-gradient(circle at 32% 30%, #e6f6ff 0 3%, #8ac6ea 10%, #3e7fb9 28%, #173f74 52%, #061427 78%, #02060d 100%);
+  box-shadow: 0 0 70px rgba(75, 160, 228, .38), 0 0 160px rgba(51, 119, 186, .18);
+}
+.prank-earth::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 24% 9% at 32% 44%, rgba(159, 217, 169, .5), transparent 70%),
+    radial-gradient(ellipse 17% 12% at 58% 32%, rgba(159, 217, 169, .35), transparent 70%),
+    radial-gradient(ellipse 28% 8% at 62% 66%, rgba(164, 210, 234, .32), transparent 70%),
+    radial-gradient(ellipse 40% 30% at 80% 80%, rgba(3, 10, 22, .75), transparent 70%);
+  filter: blur(1px);
+}
+.prank-earth::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: inset -14px -18px 36px rgba(0, 0, 0, .7);
+}
+.prank-moon {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  width: 100%;
+  height: clamp(180px, 32vh, 320px);
+  opacity: .94;
+}
+.prank-reticle {
+  left: 50%;
+  top: 47%;
+  z-index: 3;
+  width: clamp(150px, 23vw, 270px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgba(158, 247, 239, .16);
+  border-radius: 50%;
+  opacity: .8;
+}
+.prank-reticle::before,
+.prank-reticle::after {
+  content: "";
+  position: absolute;
+  background: rgba(158, 247, 239, .2);
+}
+.prank-reticle::before { left: 0; right: 0; top: 50%; height: 1px; }
+.prank-reticle::after { top: 0; bottom: 0; left: 50%; width: 1px; }
+
+.prank-hud {
+  position: absolute;
+  z-index: 26;
+  pointer-events: none;
+  font-family: var(--mono);
+  font-size: clamp(8px, .85vw, 10.5px);
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: rgba(198, 244, 240, .62);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, .65);
+}
+.prank-hud-top {
+  left: clamp(28px, 4.6vw, 66px);
+  right: clamp(28px, 4.6vw, 66px);
+  top: clamp(18px, 3.2vh, 34px);
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.prank-hud-bottom {
+  left: clamp(28px, 4.6vw, 66px);
+  right: clamp(28px, 4.6vw, 66px);
+  bottom: clamp(16px, 2.8vh, 28px);
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.prank-hud-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: #ff5c66;
+  box-shadow: 0 0 10px #ff5c66;
+  vertical-align: 1px;
+  animation: prankBlink 1.3s steps(2, end) infinite;
+}
+.prank-hud-mid { opacity: .68; }
+
+.prank-visor {
+  inset: clamp(8px, 2.2vmin, 22px);
+  z-index: 25;
+  border-radius: clamp(22px, 6vmin, 72px);
+  box-shadow:
+    0 0 0 999px #010509,
+    inset 0 0 100px 24px rgba(0, 0, 0, .62),
+    inset 0 0 0 1.5px rgba(158, 247, 239, .2);
+}
+.prank-visor::after {
+  content: "";
+  position: absolute;
+  inset: 2%;
+  border-top: 1px solid rgba(220, 255, 252, .18);
+  border-radius: inherit;
+  opacity: .7;
+}
+.prank-glare {
+  inset: 0;
+  z-index: 28;
+  overflow: hidden;
+}
+.prank-glare::before {
+  content: "";
+  position: absolute;
+  left: 6%;
+  top: -18%;
+  width: 46%;
+  height: 42%;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(214, 255, 255, .15), rgba(214, 255, 255, 0) 72%);
+  filter: blur(10px);
+  transform: rotate(-16deg);
+}
+.prank-glare::after {
+  content: "";
+  position: absolute;
+  right: 2%;
+  bottom: -22%;
+  width: 52%;
+  height: 45%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(95, 225, 218, .11), transparent 68%);
+  filter: blur(12px);
+}
+.prank-scanlines {
+  inset: 0;
+  z-index: 27;
+  opacity: .15;
+  mix-blend-mode: soft-light;
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .14) 0 1px, transparent 1px 3px);
+}
+
+/* 第一幕：EVA 头盔视角里的致命错误 */
+.prank-boot {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  z-index: 30;
+  width: min(820px, calc(100% - 56px));
+  padding: 0 8px;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  pointer-events: none;
+  transition: opacity .32s ease, transform .36s ease;
+}
+.prank-scene.is-cascade .prank-boot {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(1.07);
+}
+.prank-boot-kicker {
+  font-size: clamp(9px, 1vw, 12px);
+  font-weight: 600;
+  letter-spacing: .24em;
+  color: #ff9ba1;
+}
+.prank-boot-error {
+  margin-top: 12px;
+  font-family: var(--mono);
+  font-size: clamp(72px, 17vw, 212px);
+  font-weight: 800;
+  line-height: .8;
+  letter-spacing: .02em;
+  color: #fff3f1;
+  text-shadow: 5px 0 0 rgba(255, 46, 64, .72), -5px 0 0 rgba(70, 216, 255, .46), 0 0 64px rgba(255, 58, 76, .5);
+  animation: prankFlicker 2.6s steps(1, end) infinite;
+}
+.prank-boot-title {
+  margin-top: 18px;
+  font-family: var(--sans);
+  font-size: clamp(22px, 4.8vw, 54px);
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: .12em;
+  color: #ffe3df;
+  text-shadow: 0 0 30px rgba(255, 70, 82, .25);
+}
+.prank-boot-desc {
+  margin-top: 13px;
+  font-family: var(--sans);
+  font-size: clamp(12px, 1.2vw, 15px);
+  line-height: 1.7;
+  color: rgba(243, 229, 225, .72);
+}
+.prank-boot-bar {
+  position: relative;
+  margin: 22px auto 12px;
+  width: min(430px, 76%);
+  height: 7px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 99, 110, .45);
+  background: rgba(255, 70, 82, .08);
+}
+.prank-boot-bar i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 34%;
+  background: linear-gradient(90deg, transparent, #ff5c66 55%, #ffe9e5);
+  animation: prankLoad 1.35s linear infinite;
+}
+.prank-boot-code {
+  font-size: clamp(8px, .85vw, 10px);
+  letter-spacing: .2em;
+  color: rgba(255, 155, 162, .55);
+  text-transform: uppercase;
+}
+
+/* 第二幕：多个「CDK 复制」假窗口 */
+.prank-windows {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+.prank-window {
+  position: absolute;
+  width: clamp(172px, 20vw, 236px);
+  overflow: hidden;
+  border: 1px solid rgba(159, 242, 236, .3);
+  border-radius: 7px;
+  background: rgba(6, 20, 28, .95);
+  color: #e5fbf8;
+  font-family: var(--mono);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .48), inset 0 0 0 1px rgba(255, 255, 255, .035);
+  opacity: .96;
+  transform: rotate(var(--tilt, 0deg));
+  animation: prankWindowIn .26s var(--ease-spring) both;
+}
+.prank-window-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 27px;
+  padding: 0 6px 0 9px;
+  border-bottom: 1px solid rgba(158, 247, 239, .16);
+  background: linear-gradient(180deg, #1e4553, #102a36);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: .03em;
+  color: #dffbf7;
+}
+.prank-window-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.prank-window-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: #ffd38d;
+  color: #122a32;
+  font-size: 9px;
+  font-weight: 800;
+}
+.prank-window-x {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 15px;
+  height: 15px;
+  border: 1px solid rgba(255, 255, 255, .2);
+  border-radius: 3px;
+  color: #ffc7ca;
+  font-size: 11px;
+  line-height: 1;
+}
+.prank-window-body { padding: 10px 10px 11px; }
+.prank-window-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10px;
+  line-height: 1.5;
+  color: rgba(221, 246, 243, .82);
+}
+.prank-window-row span:last-child { flex: 0 0 auto; color: rgba(255, 211, 141, .9); }
+.prank-window-key {
+  display: block;
+  margin-top: 7px;
+  padding: 5px 6px;
+  overflow: hidden;
+  border: 1px dashed rgba(158, 247, 239, .2);
+  border-radius: 4px;
+  background: rgba(158, 247, 239, .05);
+  color: #ffe3b0;
+  font-size: 10px;
+  line-height: 1.4;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.prank-window-meter {
+  height: 4px;
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgba(158, 247, 239, .12);
+}
+.prank-window-meter i {
+  display: block;
+  width: var(--p, 100%);
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #2fada8, #9ef7ef);
+}
+.prank-window.is-bad { border-color: rgba(255, 92, 102, .5); }
+.prank-window.is-bad .prank-window-bar { background: linear-gradient(180deg, #4a1c23, #281016); }
+.prank-window.is-bad .prank-window-row span:first-child { color: #ffb3b6; }
+.prank-window.is-bad .prank-window-meter i { background: linear-gradient(90deg, #8b2530, #ff5c66); }
+
+/* 第三幕：sorry, 我搞砸了 */
+.prank-prompt {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  z-index: 40;
+  width: min(560px, calc(100% - 52px));
+  max-height: calc(100% - 36px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid rgba(255, 255, 255, .2);
+  border-radius: 11px;
+  background: linear-gradient(180deg, #0d222c 0%, #0a1820 100%);
+  color: #eefbf9;
+  font-family: var(--sans);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .5), 0 34px 110px rgba(0, 0, 0, .68), 0 0 80px rgba(255, 85, 95, .11);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(.94);
+  transition: opacity .18s ease, transform .24s var(--ease-spring);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(158, 247, 239, .25) transparent;
+}
+.prank-prompt.is-in {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+.prank-scene.is-closing .prank-prompt {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(.96);
+  transition-duration: .18s;
+}
+.prank-prompt-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 14px 0 16px;
+  border-bottom: 1px solid rgba(255, 92, 102, .32);
+  background: linear-gradient(180deg, #42171f, #230b10);
+  color: #ffe9e8;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: .06em;
+}
+.prank-prompt-title { display: inline-flex; align-items: center; gap: 9px; }
+.prank-prompt-title i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ff5c66;
+  box-shadow: 0 0 12px #ff5c66;
+  animation: prankBlink 1.4s steps(2, end) infinite;
+}
+.prank-prompt-controls { display: flex; gap: 5px; }
+.prank-prompt-controls i {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border: 1px solid rgba(255, 255, 255, .15);
+  border-radius: 3px;
+  background: rgba(255, 255, 255, .03);
+}
+.prank-prompt-controls i:last-child { background: rgba(255, 92, 102, .16); }
+.prank-prompt-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 26px 24px 6px;
+}
+.prank-prompt-icon {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff8b90, #bd2332 72%);
+  color: #fff7f4;
+  font-family: var(--mono);
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .25), 0 0 26px rgba(255, 75, 86, .36);
+}
+.prank-prompt-lead {
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.5;
+  letter-spacing: .08em;
+  color: rgba(255, 167, 173, .88);
+}
+.prank-prompt-message {
+  margin-top: 7px;
+  font-family: var(--mono);
+  font-size: clamp(18px, 2.1vw, 25px);
+  font-weight: 600;
+  line-height: 1.55;
+  letter-spacing: .01em;
+  color: #fff3ef;
+  text-wrap: balance;
+  word-break: keep-all;
+}
+.prank-caption {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-height: 70px;
+  margin: 6px 24px 0;
+  padding: 8px 0;
+  border-top: 1px dashed rgba(158, 247, 239, .13);
+  font-family: var(--mono);
+}
+.prank-caption-main {
+  font-size: clamp(18px, 2.2vw, 24px);
+  font-weight: 700;
+  line-height: 1.4;
+  color: #ffe0aa;
+}
+.prank-caption-sub {
+  font-size: 11px;
+  line-height: 1.5;
+  letter-spacing: .12em;
+  color: rgba(158, 247, 239, .74);
+}
+.prank-caption.is-in .prank-caption-main,
+.prank-caption.is-in .prank-caption-sub { animation: prankCaptionIn .26s ease both; }
+.prank-prompt.is-yes .prank-caption-main { color: #9ef7ef; text-shadow: 0 0 18px rgba(95, 225, 218, .25); }
+.prank-prompt.is-yes .prank-prompt-message { color: rgba(234, 255, 252, .8); }
+.prank-prompt-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 6px 24px 18px;
+}
+.prank-btn {
+  min-width: 96px;
+  height: 42px;
+  padding: 0 22px;
+  border: 1px solid rgba(158, 247, 239, .28);
+  border-radius: 6px;
+  background: rgba(9, 26, 35, .9);
+  color: #e7fbf8;
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: .06em;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform .16s var(--ease), background .2s, border-color .2s, color .2s;
+}
+.prank-btn:hover { background: rgba(23, 56, 69, .96); border-color: rgba(158, 247, 239, .55); transform: translateY(-1px); }
+.prank-btn:active { transform: translateY(0) scale(.98); }
+.prank-btn:disabled { opacity: .45; cursor: default; transform: none; }
+.prank-btn-yes {
+  border-color: rgba(255, 211, 141, .48);
+  background: linear-gradient(180deg, rgba(67, 52, 28, .95), rgba(35, 27, 13, .95));
+  color: #ffe3b8;
+}
+.prank-btn-yes:hover {
+  border-color: rgba(255, 211, 141, .8);
+  background: linear-gradient(180deg, rgba(90, 69, 36, .98), rgba(46, 35, 17, .98));
+}
+.prank-prompt-foot {
+  margin: 0;
+  padding: 0 24px 15px;
+  font-family: var(--mono);
+  font-size: 9px;
+  line-height: 1.5;
+  letter-spacing: .1em;
+  color: rgba(198, 235, 232, .38);
+  text-transform: uppercase;
+}
+
+/* 第四幕：点击 no 后满屏鄙视手势 */
+.prank-gestures {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  background:
+    radial-gradient(circle at 50% 46%, rgba(94, 17, 24, .28), rgba(3, 8, 14, .62) 72%),
+    repeating-linear-gradient(0deg, rgba(255, 92, 102, .045) 0 1px, transparent 1px 3px);
+  transition: opacity .14s ease, visibility 0s linear .14s;
+}
+.prank-gestures.is-in { opacity: 1; visibility: visible; transition: opacity .1s ease; }
+.prank-gesture {
+  position: absolute;
+  display: block;
+  font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif;
+  font-size: clamp(46px, 7vw, 112px);
+  line-height: 1;
+  transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) scale(var(--scale, 1));
+  filter: drop-shadow(0 0 14px rgba(255, 92, 102, .55)) drop-shadow(0 8px 1px rgba(0, 0, 0, .42));
+  animation: prankGestureIn .36s cubic-bezier(.16, 1.3, .3, 1) both;
+  animation-delay: var(--delay, 0ms);
+  user-select: none;
+  will-change: transform, opacity;
+}
+@keyframes prankGestureIn {
+  0% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) scale(.1); }
+  68% { opacity: 1; transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) scale(calc(var(--scale, 1) * 1.14)); }
+  100% { opacity: 1; transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) scale(var(--scale, 1)); }
+}
+
+@keyframes prankTwinkle {
+  from { opacity: .52; }
+  to { opacity: .85; }
+}
+@keyframes prankBlink {
+  0%, 45%, 100% { opacity: 1; }
+  50%, 95% { opacity: .25; }
+}
+@keyframes prankFlicker {
+  0%, 100% { opacity: 1; }
+  7% { opacity: .4; }
+  9% { opacity: 1; }
+  48% { opacity: .88; }
+  51% { opacity: .3; }
+  53% { opacity: 1; }
+}
+@keyframes prankLoad {
+  from { transform: translateX(-120%); }
+  to { transform: translateX(320%); }
+}
+@keyframes prankWindowIn {
+  from { opacity: 0; transform: translateY(12px) scale(.85) rotate(var(--tilt, 0deg)); }
+  to { opacity: .96; transform: translateY(0) scale(1) rotate(var(--tilt, 0deg)); }
+}
+@keyframes prankCaptionIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 700px) {
+  .prank-visor { inset: 7px; border-radius: 26px; }
+  .prank-hud-top {
+    left: 20px;
+    right: 20px;
+    top: calc(15px + env(safe-area-inset-top, 0px));
+    font-size: 8px;
+    letter-spacing: .06em;
+  }
+  .prank-hud-bottom {
+    left: 20px;
+    right: 20px;
+    bottom: calc(13px + env(safe-area-inset-bottom, 0px));
+    font-size: 8px;
+    letter-spacing: .06em;
+  }
+  .prank-hud-mid, .prank-hud-bottom span:last-child { display: none; }
+  .prank-boot { width: calc(100% - 36px); }
+  .prank-boot-title { letter-spacing: .08em; }
+  .prank-earth { right: 4%; top: 9%; width: clamp(92px, 28vw, 140px); opacity: .65; }
+  .prank-reticle { display: none; }
+  .prank-window { width: clamp(138px, 43vw, 178px); }
+  .prank-window-bar { min-height: 25px; padding-left: 7px; font-size: 9px; }
+  .prank-window-body { padding: 8px; }
+  .prank-window-row { font-size: 9px; }
+  .prank-window-key { margin-top: 6px; padding: 4px 5px; font-size: 9px; }
+  .prank-prompt {
+    top: auto;
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    width: calc(100% - 34px);
+    max-height: calc(100% - 96px);
+    transform: translateX(-50%) scale(.94);
+  }
+  .prank-prompt.is-in { transform: translateX(-50%) scale(1); }
+  .prank-scene.is-closing .prank-prompt { transform: translateX(-50%) scale(.96); }
+  .prank-prompt-bar { min-height: 42px; padding: 0 12px 0 13px; font-size: 11px; }
+  .prank-prompt-body { gap: 12px; padding: 20px 16px 4px; }
+  .prank-prompt-icon { width: 38px; height: 38px; font-size: 23px; }
+  .prank-prompt-message { font-size: 19px; }
+  .prank-caption { min-height: 68px; margin: 4px 16px 0; }
+  .prank-prompt-actions { gap: 9px; padding: 4px 16px 16px; }
+  .prank-btn { flex: 1 1 0; min-width: 0; height: 46px; padding: 0 12px; }
+  .prank-prompt-foot { padding: 0 16px 12px; font-size: 8px; letter-spacing: .06em; }
+  .prank-gesture { font-size: clamp(34px, 10.5vw, 56px); }
+}
+
+/* ==========================================================================
+   7. 动画
+   ========================================================================== */
+@keyframes riseIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes sceneIn { from { opacity: 0; transform: translateY(22px) scale(.965); } to { opacity: 1; transform: none; } }
+@keyframes auraBreathe { 0%, 100% { opacity: .72; transform: translate(-50%, -50%) scale(.96); } 50% { opacity: 1; transform: translate(-50%, -50%) scale(1.04); } }
+@keyframes statusPulse { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+@keyframes eqBounce { from { transform: scaleY(.45); } to { transform: scaleY(1); } }
+@keyframes arrowBusy { 0%, 100% { transform: translateX(0); opacity: .7; } 50% { transform: translateX(3px); opacity: 1; } }
+@keyframes nudgeDown { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(3px); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes scanSweep {
+  0% { top: 10%; opacity: 0; }
+  12% { opacity: 1; }
+  82% { opacity: 1; }
+  100% { top: 90%; opacity: 0; }
+}
+@keyframes backdropIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes backdropOut { from { opacity: 1; } to { opacity: 0; } }
+@keyframes confettiFall {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(0deg); }
+  10% { opacity: 1; }
+  100% { opacity: .92; transform: translate3d(var(--drift, 0px), 118vh, 0) rotate(var(--rot, 540deg)); }
+}
+
+/* ==========================================================================
+   8. 响应式
+   ========================================================================== */
+@media (max-width: 1120px) {
+  .hero-title-cn { font-size: clamp(76px, 8.7vw, 118px); }
+  .hud-tl, .hud-tr { top: 0; }
+  .hud-bl, .hud-br { bottom: 58px; }
+}
+
+@media (max-width: 1024px) {
+  :root { --wrap: min(100% - 56px, 920px); }
+  .hero {
+    align-items: flex-start;
+    padding-top: 44px;
+  }
+  .hero-inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 34px;
+  }
+  .hero-copy { text-align: center; }
+  .hero-copy .eyebrow { justify-content: center; }
+  .hero-title-cn { font-size: clamp(64px, 19.5vw, 112px); }
+  .hero-title-en { margin-right: auto; margin-left: auto; }
+  .dedication { justify-content: center; }
+  .lede { margin-right: auto; margin-left: auto; }
+  .hero-actions { justify-content: center; }
+  .hero-note { justify-content: center; }
+  .scene { --orb-size: min(100%, 430px, 50svh, 78vw); }
+  .globe-wrap { margin-top: 24px; }
+  .hud { display: none; }
+  .letter-inner { grid-template-columns: minmax(0, 1fr); gap: 38px; }
+  .letter-intro h2 { max-width: 620px; }
+  .letter-desc, .manifest { max-width: 560px; }
+  .letter-side { max-width: 720px; width: 100%; margin: 0 auto; }
+  .letter-intro { max-width: 720px; width: 100%; margin: 0 auto; }
+}
+
+@media (max-width: 700px) {
+  :root { --header-h: 64px; --wrap: calc(100% - 40px); }
+  .site-header { height: var(--header-h); }
+  .brand { gap: 8px; }
+  .brand-mark svg { width: 26px; height: 26px; }
+  .brand-copy strong { font-size: 11px; letter-spacing: .18em; }
+  .brand-copy span { display: none; }
+  .header-tools { gap: 10px; }
+  .link-status { display: none; }
+  .sound-btn { height: 36px; padding: 0 12px; gap: 6px; }
+  .sound-text { font-size: 11.5px; }
+
+  .hero { padding: 34px 0 48px; }
+  .hero-inner { gap: 28px; }
+  .eyebrow { font-size: 9px; letter-spacing: .16em; gap: 7px; }
+  .hero-title { margin-top: 18px; }
+  .hero-title-cn { font-size: clamp(64px, 19.5vw, 96px); }
+  .hero-title-en { margin-top: 13px; font-size: clamp(24px, 6.7vw, 32px); }
+  .dedication { margin-top: 23px; gap: 9px; }
+  .dedication-name { font-size: 21px; }
+  .lede { margin-top: 13px; font-size: 14.5px; line-height: 1.9; }
+  .hero-actions { flex-direction: column; gap: 14px; margin-top: 26px; }
+  .primary-btn { width: min(100%, 350px); height: 56px; padding: 0 15px 0 20px; font-size: 14.5px; }
+  .scroll-link { font-size: 12px; }
+  .hero-note { margin-top: 21px; font-size: 11.5px; line-height: 1.8; }
+  .scene { --orb-size: min(78vw, 330px); }
+  .globe-wrap { margin-top: 8px; }
+  .globe-under { margin-top: 10px; }
+  .globe-hint { font-size: 11.5px; }
+  .base-label { font-size: 7px; letter-spacing: .18em; }
+
+  .letter { padding-top: 50px; }
+  .letter-inner { gap: 30px; }
+  .letter-intro { padding-top: 0; }
+  .letter-intro .eyebrow { margin-bottom: 17px; justify-content: center; }
+  .letter-intro h2 { font-size: clamp(29px, 8.6vw, 40px); text-align: center; margin-inline: auto; }
+  .letter-desc { margin-top: 16px; font-size: 14px; text-align: center; margin-inline: auto; }
+  .manifest { margin-top: 26px; margin-inline: auto; }
+  .manifest li { font-size: 13px; padding: 9px 0; }
+  .note-card { padding: 26px 22px 25px 37px; border-radius: 4px 18px 18px 18px; transform: rotate(-.3deg); }
+  .note-card::after { left: 22px; }
+  .note-head { font-size: 8px; letter-spacing: .11em; gap: 10px; }
+  .note-message { font-size: 16px; line-height: 2; margin-top: 24px; }
+  .note-ps { font-size: 12.5px; }
+  .note-seal { width: 58px; height: 58px; }
+  .note-seal span { font-size: 18px; }
+  .note-seal small { font-size: 5.5px; }
+  .letter-actions { justify-content: center; }
+  .site-footer { flex-direction: column; margin-top: 58px; font-size: 8px; gap: 5px; }
+
+  .gift-dialog { width: calc(100vw - 20px); padding: 14px 10px; }
+  .dialog-close { top: 3px; right: 3px; width: 40px; height: 40px; }
+  .ticket {
+    grid-template-columns: minmax(0, 1fr);
+    max-height: calc(100svh - 28px);
+    border-radius: 18px;
+  }
+  .ticket-main { padding: 27px 20px 23px; }
+  .ticket-head { padding-right: 38px; }
+  .ticket-no { display: none; }
+  .ticket-brandtext b { font-size: 8.5px; }
+  .ticket-kicker { margin-top: 25px; font-size: 9px; }
+  .ticket-title-row h2 { font-size: clamp(32px, 9.6vw, 42px); }
+  .ticket-sub { font-size: 12px; }
+  .key-box { flex-wrap: wrap; padding: 16px; gap: 13px; }
+  .key-code { flex: 1 1 100%; font-size: clamp(17px, 5vw, 24px); white-space: normal; word-break: break-word; }
+  .copy-btn { flex: 1 1 100%; width: 100%; height: 46px; }
+  .ticket-note { margin-top: 20px; }
+  .ticket-note p { font-size: 12.5px; }
+  .ticket-foot { margin-top: 20px; gap: 5px 12px; font-size: 8px; }
+
+  .ticket-stub {
+    gap: 14px;
+    padding: 23px 21px 23px;
+    border-top: 1px dashed rgba(14, 37, 45, .22);
+    border-left: 0;
+    background: linear-gradient(180deg, rgba(27, 57, 65, .045), rgba(27, 57, 65, .07));
+  }
+  .ticket-stub::before { top: -12px; left: -12px; }
+  .ticket-stub::after { top: -12px; right: -12px; bottom: auto; left: auto; width: 24px; height: 24px; border-radius: 50%; }
+  .stub-top { flex-direction: row; align-items: baseline; gap: 9px; }
+  .stub-date strong { font-size: 63px; }
+  .stub-route { padding: 10px 0; }
+  .stub-fields { flex-direction: row; flex-wrap: wrap; gap: 12px 28px; }
+  .stub-fields .stub-two { flex-direction: row; gap: 28px; }
+  .barcode { padding-top: 0; }
+  .barcode svg { height: 36px; }
+  .stub-stamp { top: 18px; right: -8px; width: 80px; height: 80px; font-size: 7px; }
+}
+
+@media (max-width: 380px) {
+  .hero-title-cn { font-size: clamp(58px, 19vw, 76px); }
+  .primary-btn { font-size: 14px; }
+  .key-code { font-size: 16px; letter-spacing: .04em; }
+  .note-head { flex-direction: column; gap: 3px; }
+  .note-message { font-size: 15.5px; }
+}
+
+/* ==========================================================================
+   9. 降低动态效果偏好
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .hero-copy > *, .scene { opacity: 1 !important; transform: none !important; }
+  .orb-snow, .confetti-layer { display: none; }
+  .scan-beam { display: none; }
+  .gift-dialog .ticket { opacity: 1; transform: none; }
+  .ticket { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body id="top">
+
+<!-- 背景层 -->
+<div class="ambient" aria-hidden="true"></div>
+<canvas id="sky" aria-hidden="true"></canvas>
+<svg class="horizon" viewBox="0 0 1440 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="horizonFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0d1d25"/>
+      <stop offset=".45" stop-color="#08141b"/>
+      <stop offset="1" stop-color="#03090d"/>
+    </linearGradient>
+    <linearGradient id="horizonRim" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8fded7" stop-opacity="0"/>
+      <stop offset=".35" stop-color="#9ef5ef" stop-opacity=".34"/>
+      <stop offset=".7" stop-color="#c9f8f4" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#9ef5ef" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path d="M0 214 C 150 140 300 178 470 198 C 660 220 760 122 950 118 C 1130 114 1260 180 1440 142 L1440 320 L0 320 Z" fill="url(#horizonFill)"/>
+  <path d="M0 214 C 150 140 300 178 470 198 C 660 220 760 122 950 118 C 1130 114 1260 180 1440 142" fill="none" stroke="url(#horizonRim)" stroke-width="1.6"/>
+  <g fill="#12252d" opacity=".55">
+    <ellipse cx="285" cy="262" rx="92" ry="22"/>
+    <ellipse cx="840" cy="248" rx="72" ry="16"/>
+    <ellipse cx="1190" cy="270" rx="110" ry="25"/>
+  </g>
+  <g fill="#2c4a50" opacity=".35">
+    <path d="M221 258 q64 -20 128 0 q-64 7 -128 0Z"/>
+    <path d="M793 244 q47 -14 94 0 q-47 6 -94 0Z"/>
+    <path d="M1111 267 q79 -21 158 0 q-79 8 -158 0Z"/>
+  </g>
+</svg>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="#top" aria-label="回到页面顶部">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="30" height="30" fill="none">
+          <circle cx="16" cy="16" r="13" stroke="currentColor" stroke-opacity=".5"/>
+          <path d="M16 5.5v21M6.4 10.8l19.2 10.4M25.6 10.8L6.4 21.2" stroke="currentColor" stroke-width="1.15" stroke-linecap="round"/>
+          <circle cx="16" cy="16" r="3.4" fill="#ff5c66"/>
+          <circle cx="16" cy="5.5" r="1.4" fill="#ffd38d"/>
+        </svg>
+      </span>
+      <span class="brand-copy">
+        <strong>PRAGMATA</strong>
+        <span>识质存在 · 圣诞礼物协议</span>
+      </span>
+    </a>
+
+    <div class="header-tools">
+      <span class="link-status" id="linkStatusWrap" aria-hidden="true">
+        <i></i>
+        <span id="linkStatus">LINK · STABLE</span>
+      </span>
+      <button class="sound-btn" id="soundToggle" type="button" aria-pressed="true" aria-label="背景音乐开关" title="点击开启或关闭背景音乐">
+        <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span class="sound-text">音乐</span>
+        <span class="sound-state" id="soundState">ON</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ============================ 首屏 ============================ -->
+  <section class="hero" aria-labelledby="heroTitle">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <p class="eyebrow">
+          <span class="eyebrow-dot"></span>
+          LUNAR GIFT PROTOCOL
+          <span class="eyebrow-slash">/</span>
+          NO. 1225
+        </p>
+
+        <h1 class="hero-title" id="heroTitle">
+          <span class="hero-title-cn">圣诞快乐</span>
+          <span class="hero-title-en">Merry Christmas</span>
+        </h1>
+
+        <p class="dedication">
+          <span class="dedication-label">TO</span>
+          <span class="dedication-name" data-bind="to">亲爱的朋友</span>
+        </p>
+
+        <p class="lede">月球很远，但礼物很近。月面基地已经为你留好了位置——圣诞夜，一起出发。</p>
+
+        <div class="hero-actions">
+          <button class="primary-btn" id="openGift" type="button">
+            <svg class="btn-gift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4" y="9" width="16" height="11" rx="2"/>
+              <path d="M12 9v11M4 13h16M12 9c-2.4 0-4-1.2-4-2.8C8 5 9.2 4 10.6 4 12 4 12 6 12 9Zm0 0c2.4 0 4-1.2 4-2.8C16 5 14.8 4 13.4 4 12 4 12 6 12 9Z"/>
+            </svg>
+            <span class="btn-text" id="openGiftText">拆开来自月球的礼物</span>
+            <span class="btn-arrow" aria-hidden="true">→</span>
+          </button>
+          <a class="scroll-link" href="#letter">还有一张便签<span aria-hidden="true">↓</span></a>
+        </div>
+
+        <p class="hero-note">
+          <span class="note-dot" aria-hidden="true"></span>
+          内含《<span data-bind="game">识质存在</span>》游戏激活密钥 · 请亲自拆封
+        </p>
+      </div>
+
+      <div class="scene" role="group" aria-label="月球圣诞雪景球">
+        <span class="hud hud-tl" aria-hidden="true"><span class="hud-k">LUNAR DROP</span><span class="hud-v">GIFT PROTOCOL · 001</span></span>
+        <span class="hud hud-tr" aria-hidden="true"><span class="hud-k">384,400 KM</span><span class="hud-v">FROM EARTH</span></span>
+        <span class="hud hud-bl" aria-hidden="true"><span class="hud-k">−173°C</span><span class="hud-v">MOON SURFACE</span></span>
+        <span class="hud hud-br" aria-hidden="true"><span class="hud-k">SNOW</span><span class="hud-v">SIMULATED</span></span>
+
+        <div class="globe-wrap">
+          <span class="orb-aura" aria-hidden="true"></span>
+          <svg class="orbit-rings" viewBox="0 0 700 700" aria-hidden="true" focusable="false">
+            <g transform="rotate(-18 350 350)">
+              <ellipse cx="350" cy="350" rx="326" ry="108" fill="none" stroke="rgba(158,244,235,.16)" stroke-width="1.1"/>
+              <ellipse cx="350" cy="350" rx="326" ry="108" fill="none" stroke="rgba(158,244,235,.23)" stroke-width="1.1" stroke-dasharray="1 10"/>
+              <circle cx="676" cy="350" r="3.4" fill="#ffd38d"/>
+              <circle cx="676" cy="350" r="9" fill="#ffd38d" opacity=".16"/>
+              <circle cx="24" cy="350" r="2.2" fill="#9ef7ef"/>
+            </g>
+            <g transform="rotate(26 350 350)">
+              <ellipse cx="350" cy="350" rx="286" ry="88" fill="none" stroke="rgba(255,211,141,.13)" stroke-width="1" stroke-dasharray="4 9"/>
+              <circle cx="636" cy="350" r="2.5" fill="#ff626e"/>
+            </g>
+          </svg>
+
+          <div class="globe-stage" id="globeStage">
+            <button class="orb" id="orbButton" type="button" aria-label="点击雪景球，拆开来自月球的礼物">
+              <svg class="orb-art" viewBox="0 0 400 400" aria-hidden="true" focusable="false">
+                <defs>
+                  <clipPath id="orbClip"><circle cx="200" cy="200" r="200"/></clipPath>
+                  <radialGradient id="orbSky" cx="34%" cy="18%" r="92%">
+                    <stop offset="0" stop-color="#1e5560"/>
+                    <stop offset=".45" stop-color="#0b2732"/>
+                    <stop offset="1" stop-color="#030a11"/>
+                  </radialGradient>
+                  <radialGradient id="orbMoon" cx="34%" cy="28%" r="76%">
+                    <stop offset="0" stop-color="#fffdf3"/>
+                    <stop offset=".5" stop-color="#dfe9e2"/>
+                    <stop offset="1" stop-color="#8ba6a5"/>
+                  </radialGradient>
+                  <linearGradient id="orbGround" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#d8e6e1"/>
+                    <stop offset=".4" stop-color="#8ea7a8"/>
+                    <stop offset="1" stop-color="#294650"/>
+                  </linearGradient>
+                  <linearGradient id="orbTree" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#237d74"/>
+                    <stop offset="1" stop-color="#062a31"/>
+                  </linearGradient>
+                  <linearGradient id="orbGift" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#ff6d73"/>
+                    <stop offset="1" stop-color="#b6283b"/>
+                  </linearGradient>
+                  <linearGradient id="orbLight" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#ffd98f"/>
+                    <stop offset="1" stop-color="#ff9f6c"/>
+                  </linearGradient>
+                  <radialGradient id="orbVignette" cx="50%" cy="44%" r="55%">
+                    <stop offset=".66" stop-color="#01080d" stop-opacity="0"/>
+                    <stop offset="1" stop-color="#01080d" stop-opacity=".72"/>
+                  </radialGradient>
+                  <filter id="orbBlur12" x="-50%" y="-50%" width="200%" height="200%">
+                    <feGaussianBlur stdDeviation="12"/>
+                  </filter>
+                  <filter id="orbBlur2" x="-80%" y="-80%" width="260%" height="260%">
+                    <feGaussianBlur stdDeviation="2.2"/>
+                  </filter>
+                  <filter id="orbGlow" x="-80%" y="-80%" width="260%" height="260%">
+                    <feGaussianBlur stdDeviation="3" result="b"/>
+                    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+                  </filter>
+                </defs>
+
+                <g clip-path="url(#orbClip)">
+                  <!-- 深空与极光 -->
+                  <rect width="400" height="400" fill="url(#orbSky)"/>
+                  <ellipse cx="110" cy="92" rx="140" ry="34" fill="#54e2d4" opacity=".2" filter="url(#orbBlur12)"/>
+                  <ellipse cx="295" cy="168" rx="130" ry="24" fill="#ff6c75" opacity=".13" filter="url(#orbBlur12)"/>
+
+                  <!-- 星点 -->
+                  <g fill="#e9fffa">
+                    <circle cx="55" cy="60" r="1.6" opacity=".8"/>
+                    <circle cx="84" cy="118" r="1.1" opacity=".55"/>
+                    <circle cx="118" cy="45" r="1.3" opacity=".75"/>
+                    <circle cx="172" cy="82" r="1.8" opacity=".85"/>
+                    <circle cx="206" cy="42" r="1" opacity=".5"/>
+                    <circle cx="236" cy="146" r="1.3" opacity=".65"/>
+                    <circle cx="70" cy="196" r="1.2" opacity=".5"/>
+                    <circle cx="342" cy="48" r="1.4" opacity=".7"/>
+                    <circle cx="365" cy="152" r="1" opacity=".5"/>
+                    <circle cx="392" cy="208" r="1.6" opacity=".7"/>
+                    <circle cx="34" cy="158" r="1.1" opacity=".6"/>
+                    <circle cx="214" cy="188" r="1" opacity=".45"/>
+                    <circle cx="128" cy="160" r="1.4" opacity=".65"/>
+                  </g>
+                  <path d="M246 68 l1.9 5.3 5.2 1.8 -5.2 1.8 -1.9 5.3 -1.8 -5.3 -5.3 -1.8 5.3 -1.8Z" fill="#fff" opacity=".78"/>
+                  <path d="M94 136 l1.4 4 4 1.4 -4 1.4 -1.4 4 -1.4 -4 -4 -1.4 4 -1.4Z" fill="#ffe2a7" opacity=".7"/>
+
+                  <!-- 月球 -->
+                  <circle cx="294" cy="112" r="76" fill="#e2f8f1" opacity=".16" filter="url(#orbBlur12)"/>
+                  <circle cx="294" cy="112" r="48" fill="url(#orbMoon)"/>
+                  <g fill="#9bb2b0" opacity=".62">
+                    <ellipse cx="276" cy="98" rx="11" ry="7.5" transform="rotate(-18 276 98)"/>
+                    <ellipse cx="306" cy="128" rx="9" ry="6.5" transform="rotate(12 306 128)"/>
+                    <ellipse cx="311" cy="94" rx="4" ry="3"/>
+                    <ellipse cx="286" cy="132" rx="4.5" ry="3.2"/>
+                    <ellipse cx="296" cy="80" rx="3" ry="2.2"/>
+                  </g>
+                  <circle cx="294" cy="112" r="48" fill="none" stroke="#fff" stroke-opacity=".3"/>
+
+                  <!-- 远处山脊与月面 -->
+                  <path d="M0 276 C52 250 100 259 150 270 C210 242 272 244 330 266 C360 255 384 260 400 268 L400 400 L0 400Z" fill="#0a2029"/>
+                  <path d="M0 276 C52 250 100 259 150 270 C210 242 272 244 330 266 C360 255 384 260 400 268" fill="none" stroke="#72c7bf" stroke-opacity=".22" stroke-width="1.3"/>
+                  <path d="M0 304 C86 268 156 285 228 294 C286 279 350 285 400 298 L400 400 L0 400Z" fill="url(#orbGround)"/>
+                  <path d="M0 304 C86 268 156 285 228 294 C286 279 350 285 400 298" fill="none" stroke="#f0fbf8" stroke-opacity=".62" stroke-width="2.4" stroke-linecap="round"/>
+                  <g fill="#516c70" opacity=".4">
+                    <ellipse cx="66" cy="354" rx="36" ry="11"/>
+                    <ellipse cx="328" cy="342" rx="24" ry="7.5"/>
+                    <ellipse cx="262" cy="378" rx="19" ry="5"/>
+                  </g>
+                  <g fill="none" stroke="#e4f4f0" stroke-opacity=".28" stroke-width="1.2" stroke-linecap="round">
+                    <path d="M41 349 q26 -10 51 0"/>
+                    <path d="M312 338 q17 -6 33 0"/>
+                    <path d="M247 375 q15 -5 29 0"/>
+                  </g>
+
+                  <!-- 圣诞树 -->
+                  <ellipse cx="150" cy="316" rx="48" ry="7" fill="#0b222a" opacity=".35"/>
+                  <rect x="145" y="280" width="10" height="34" rx="3" fill="#5c3a2d"/>
+                  <path d="M150 144 L113 214 L187 214 Z" fill="url(#orbTree)" stroke="#99f4e7" stroke-opacity=".5" stroke-width="1.2" stroke-linejoin="round"/>
+                  <path d="M150 176 L100 250 L200 250 Z" fill="url(#orbTree)" stroke="#99f4e7" stroke-opacity=".45" stroke-width="1.2" stroke-linejoin="round"/>
+                  <path d="M150 210 L86 290 L214 290 Z" fill="url(#orbTree)" stroke="#99f4e7" stroke-opacity=".4" stroke-width="1.2" stroke-linejoin="round"/>
+                  <g fill="none" stroke="#e7fcf7" stroke-opacity=".72" stroke-width="2" stroke-linecap="round">
+                    <path d="M121 210 q29 5 58 0"/>
+                    <path d="M108 246 q42 6 84 0"/>
+                  </g>
+                  <g filter="url(#orbGlow)">
+                    <circle cx="128" cy="230" r="3.4" fill="#ffd589"/>
+                    <circle cx="165" cy="243" r="3.2" fill="#ff6270"/>
+                    <circle cx="148" cy="268" r="3.6" fill="#ffd589"/>
+                    <circle cx="117" cy="268" r="2.8" fill="#ffffff"/>
+                    <circle cx="178" cy="274" r="3" fill="#7fece1"/>
+                    <circle cx="137" cy="202" r="2.5" fill="#ffd589"/>
+                    <circle cx="164" cy="202" r="2.4" fill="#ff6270"/>
+                    <circle cx="194" cy="260" r="2.4" fill="#7fece1"/>
+                    <path d="M150 119 l3.9 8.5 9.3 .8 -7.1 6.2 2.2 9.1 -8.3 -4.8 -8.3 4.8 2.2 -9.1 -7.1 -6.2 9.3 -.8Z" fill="url(#orbLight)"/>
+                  </g>
+
+                  <!-- 礼物盒 -->
+                  <g>
+                    <rect x="225" y="294" width="38" height="34" rx="4" fill="url(#orbGift)"/>
+                    <rect x="240" y="294" width="9" height="34" fill="#ffd991" opacity=".95"/>
+                    <rect x="225" y="308" width="38" height="6.5" fill="#ffd991" opacity=".95"/>
+                    <path d="M244 295 C238 286 228 289 234 297 C237 300 241 298 244 295Z" fill="#ffd791"/>
+                    <path d="M244 295 C250 286 260 289 254 297 C251 300 247 298 244 295Z" fill="#ffd791"/>
+                    <circle cx="244" cy="296" r="3.2" fill="#fff1c9"/>
+                  </g>
+                  <g>
+                    <rect x="267" y="303" width="27" height="24" rx="3" fill="#15515a"/>
+                    <rect x="277.5" y="303" width="6" height="24" fill="#ffd991" opacity=".9"/>
+                    <rect x="267" y="312" width="27" height="5" fill="#ffd991" opacity=".9"/>
+                    <path d="M280 304 C276 297 268 299 273 305 Z" fill="#ffd791"/>
+                    <path d="M280 304 C284 297 292 299 287 305 Z" fill="#ffd791"/>
+                  </g>
+
+                  <!-- 戴圣诞帽的小宇航员 -->
+                  <g>
+                    <ellipse cx="322" cy="321" rx="19" ry="5" fill="#1a3037" opacity=".35"/>
+                    <rect x="311" y="288" width="9" height="25" rx="4" fill="#eaf5f0"/>
+                    <rect x="322" y="288" width="9" height="25" rx="4" fill="#eaf5f0"/>
+                    <rect x="310" y="307" width="11" height="9" rx="4" fill="#c5dbd7"/>
+                    <rect x="321" y="307" width="11" height="9" rx="4" fill="#c5dbd7"/>
+                    <rect x="299" y="264" width="11" height="25" rx="4" fill="#b7cdca"/>
+                    <rect x="308" y="261" width="26" height="33" rx="10" fill="#f5fbf7"/>
+                    <rect x="316" y="270" width="10" height="7" rx="2" fill="#153842"/>
+                    <circle cx="323" cy="273.5" r="1.3" fill="#ff6d75"/>
+                    <path d="M310 270 Q301 279 303 291" fill="none" stroke="#edf7f2" stroke-width="7" stroke-linecap="round"/>
+                    <circle cx="303" cy="292" r="4" fill="#c7dcd9"/>
+                    <path d="M332 270 Q342 280 338 293" fill="none" stroke="#edf7f2" stroke-width="7" stroke-linecap="round"/>
+                    <circle cx="338" cy="294" r="4" fill="#c7dcd9"/>
+                    <circle cx="321" cy="247" r="14.5" fill="#f8fdfa" stroke="#c4dad6" stroke-width="1"/>
+                    <ellipse cx="315" cy="248" rx="8.5" ry="9.5" fill="#0c2a35"/>
+                    <circle cx="312" cy="244" r="2" fill="#fff" opacity=".55"/>
+                    <path d="M316 254 q5 2 9 -1" fill="none" stroke="#7de9df" stroke-opacity=".4" stroke-width="1.2" stroke-linecap="round"/>
+                    <path d="M307 239 C305 227 315 220 324 225 C330 229 333 234 337 236 C329 234 321 236 315 241 Z" fill="#e24752"/>
+                    <path d="M306 240 C314 233 324 233 332 236" fill="none" stroke="#fff4e4" stroke-width="3.4" stroke-linecap="round"/>
+                    <circle cx="338" cy="236" r="3.2" fill="#fff4e4"/>
+                  </g>
+
+                  <!-- 玻璃暗角 -->
+                  <circle cx="200" cy="200" r="200" fill="url(#orbVignette)"/>
+                </g>
+
+                <!-- 玻璃高光与边缘 -->
+                <circle cx="200" cy="200" r="199" fill="none" stroke="#fff" stroke-opacity=".16"/>
+                <path d="M56 158 A158 158 0 0 1 151 48" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="7" stroke-linecap="round" filter="url(#orbBlur2)"/>
+                <path d="M340 186 A154 154 0 0 1 314 239" fill="none" stroke="#fff" stroke-opacity=".13" stroke-width="4" stroke-linecap="round" filter="url(#orbBlur2)"/>
+              </svg>
+
+              <span class="orb-snow" id="orbSnow" aria-hidden="true"></span>
+              <span class="orb-glare" aria-hidden="true"></span>
+            </button>
+
+            <div class="scan-overlay" id="scanOverlay" aria-hidden="true">
+              <div class="scan-ring">
+                <span class="scan-percent"><b id="scanPercent">00</b><small>%</small></span>
+                <span class="scan-tag">DECRYPTING</span>
+              </div>
+              <span class="scan-beam"></span>
+            </div>
+
+            <div class="globe-base" aria-hidden="true">
+              <span class="base-top"></span>
+              <span class="base-body"></span>
+              <span class="base-label">PRAGMATA · XMAS <span data-year>2026</span></span>
+              <svg class="base-bow" viewBox="0 0 120 78" focusable="false">
+                <defs>
+                  <linearGradient id="bowRed" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#ff6c71"/>
+                    <stop offset="1" stop-color="#b32538"/>
+                  </linearGradient>
+                  <linearGradient id="bowGold" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#ffe6b1"/>
+                    <stop offset="1" stop-color="#dfa54e"/>
+                  </linearGradient>
+                </defs>
+                <path d="M58 30 C42 7 12 5 7 24 C3 40 27 51 55 38 Z" fill="url(#bowRed)"/>
+                <path d="M62 30 C78 7 108 5 113 24 C117 40 93 51 65 38 Z" fill="url(#bowRed)"/>
+                <path d="M55 37 C42 45 30 59 20 76 C34 71 48 57 60 43 Z" fill="url(#bowRed)"/>
+                <path d="M65 37 C78 45 90 59 100 76 C86 71 72 57 60 43 Z" fill="url(#bowRed)"/>
+                <path d="M58 37 C52 50 48 64 50 78 L62 64 L60 42 Z" fill="#9d1f32"/>
+                <path d="M62 37 C68 50 72 64 70 78 L58 64 L60 42 Z" fill="#9d1f32"/>
+                <path d="M9 24 C17 14 37 13 52 29" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="2" stroke-linecap="round"/>
+                <path d="M111 24 C103 14 83 13 68 29" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="2" stroke-linecap="round"/>
+                <ellipse cx="60" cy="35" rx="11" ry="10" fill="url(#bowGold)"/>
+                <ellipse cx="57" cy="31" rx="4.5" ry="3" fill="#fff4d8" opacity=".55"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="globe-under">
+          <p class="globe-hint" id="scanStatus" role="status" aria-live="polite">点击雪景球，也可以拆开礼物</p>
+          <div class="scan-track" id="scanTrack" aria-hidden="true"><span id="scanBar"></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ 便签 ============================ -->
+  <section class="letter" id="letter" aria-labelledby="letterTitle">
+    <div class="letter-inner">
+      <div class="letter-intro">
+        <p class="eyebrow">
+          <span class="eyebrow-dot"></span>
+          A NOTE FROM EARTH
+        </p>
+        <h2 id="letterTitle">礼物只是开场，<br>想说的话，都写在<br><em>便签</em>里。</h2>
+        <p class="letter-desc">月面基地很冷，但有人一直惦记着你。拆开礼物之后，别忘了把这张便签也读完。</p>
+
+        <div class="manifest">
+          <p class="manifest-title">IN THIS GIFT / 礼物清单</p>
+          <ul>
+            <li><span>《<span data-bind="game">识质存在</span>》游戏激活密钥</span><b>×1</b></li>
+            <li><span>通往月面基地的圣诞船票</span><b>×1</b></li>
+            <li><span>戴安娜与休的并肩冒险</span><b>×∞</b></li>
+            <li><span>来自地球的漫长惦记</span><b>×∞</b></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="letter-side">
+        <article class="note-card">
+          <div class="note-head">
+            <span class="note-to">TO · <b data-bind="to">亲爱的朋友</b></span>
+            <span class="note-date">XMAS / <span data-year>2026</span></span>
+          </div>
+          <p class="note-message" data-bind="message">圣诞快乐！月球很远，但礼物很近。愿《识质存在》里的每一次解密都有惊无险，每一段旅程都有同伴并肩。这个冬天，把来自月面的惊喜送给你。</p>
+          <p class="note-ps" data-bind="ps">P.S. 雪是特效，但礼物是真的。</p>
+          <div class="note-bottom">
+            <span class="note-from">—— <b data-bind="from">你的名字</b></span>
+            <span class="note-seal" aria-hidden="true">
+              <span>✶</span>
+              <small>XMAS <span data-year>2026</span></small>
+            </span>
+          </div>
+        </article>
+
+        <div class="letter-actions">
+          <button class="ghost-btn" id="reopenGift" type="button" hidden>再看一眼礼物</button>
+          <a class="text-link" href="#top">回到夜空 ↑</a>
+        </div>
+      </div>
+    </div>
+
+    <footer class="site-footer">
+      <span>PRAGMATA · LUNAR GIFT PROTOCOL</span>
+      <span>个人自制圣诞贺卡 · 非官方活动 · 游戏名称及相关权利归其权利人所有</span>
+    </footer>
+  </section>
+</main>
+
+<!-- ============================ 礼物票券弹窗 ============================ -->
+<dialog class="gift-dialog" id="giftDialog" aria-labelledby="giftTitle">
+  <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+  <button class="dialog-close" id="closeGift" type="button" aria-label="关闭礼物">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+      <path d="M6 6l12 12M18 6L6 18"/>
+    </svg>
+  </button>
+
+  <div class="ticket">
+    <div class="ticket-main">
+      <div class="ticket-head">
+        <div class="ticket-brand">
+          <span class="ticket-logo" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="21" height="21" fill="none">
+              <path d="M16 5v22M6.5 10.5l19 11M25.5 10.5l-19 11" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/>
+              <circle cx="16" cy="16" r="3.1" fill="#ffd38d"/>
+            </svg>
+          </span>
+          <span class="ticket-brandtext">
+            <b>LUNAR GIFT EXCHANGE</b>
+            <small>地月礼物交换站 · 圣诞特派</small>
+          </span>
+        </div>
+        <span class="ticket-no">NO. <span data-year>2026</span>—1225</span>
+      </div>
+
+      <p class="ticket-kicker">GIFT UNLOCKED <span>·</span> 礼物已解锁</p>
+
+      <div class="ticket-title-row">
+        <h2 id="giftTitle">《<span data-bind="game">识质存在</span>》</h2>
+        <span class="game-en">PRAGMATA</span>
+      </div>
+      <p class="ticket-sub">游戏激活密钥<span>GAME KEY</span></p>
+
+      <div class="key-box">
+        <code class="key-code" id="keyCode" aria-hidden="true"></code>
+        <span class="sr-only" id="keyA11y"></span>
+        <button class="copy-btn" id="copyKey" type="button" autofocus>
+          <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="8" y="8" width="11" height="12" rx="2"/>
+            <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2"/>
+          </svg>
+          <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12.5l4.5 4.5L19 7.5"/>
+          </svg>
+          <span id="copyText">复制密钥</span>
+        </button>
+      </div>
+      <p class="ticket-hint">复制密钥后，请前往你购买的平台完成兑换。</p>
+
+      <div class="ticket-note">
+        <p data-bind="message">圣诞快乐！月球很远，但礼物很近。愿《识质存在》里的每一次解密都有惊无险，每一段旅程都有同伴并肩。这个冬天，把来自月面的惊喜送给你。</p>
+        <p class="ticket-ps" data-bind="ps">P.S. 雪是特效，但礼物是真的。</p>
+      </div>
+
+      <div class="ticket-foot">
+        <span>FROM · <b data-bind="from">你的名字</b></span>
+        <span>MERRY CHRISTMAS · <span data-year>2026</span></span>
+      </div>
+    </div>
+
+    <aside class="ticket-stub" aria-label="月面转乘券存根">
+      <p class="stub-top">BOARDING PASS <span>月面转乘券</span></p>
+
+      <div class="stub-date">
+        <strong>25</strong>
+        <span>DEC<br><span data-year>2026</span></span>
+      </div>
+
+      <div class="stub-route" aria-hidden="true">
+        <div><small>FROM</small><b>地球</b></div>
+        <span class="stub-arrow">→</span>
+        <div><small>TO</small><b>月球</b></div>
+      </div>
+
+      <dl class="stub-fields">
+        <div>
+          <dt>PASSENGER</dt>
+          <dd data-bind="to">亲爱的朋友</dd>
+        </div>
+        <div class="stub-two">
+          <div><dt>GATE</dt><dd>XMAS</dd></div>
+          <div><dt>SEAT</dt><dd>D-0336</dd></div>
+        </div>
+      </dl>
+
+      <div class="barcode" aria-hidden="true">
+        <svg viewBox="0 0 160 40" preserveAspectRatio="none" focusable="false">
+          <g fill="#122a32">
+            <rect x="0" width="2" height="40"/>
+            <rect x="4" width="1.5" height="40"/>
+            <rect x="8" width="3" height="40"/>
+            <rect x="13" width="1" height="40"/>
+            <rect x="16" width="2" height="40"/>
+            <rect x="21" width="1.5" height="40"/>
+            <rect x="25" width="3" height="40"/>
+            <rect x="30" width="1" height="40"/>
+            <rect x="33" width="2" height="40"/>
+            <rect x="37" width="1.5" height="40"/>
+            <rect x="42" width="3" height="40"/>
+            <rect x="47" width="1" height="40"/>
+            <rect x="51" width="2" height="40"/>
+            <rect x="55" width="1.5" height="40"/>
+            <rect x="61" width="3" height="40"/>
+            <rect x="66" width="1" height="40"/>
+            <rect x="70" width="2" height="40"/>
+            <rect x="74" width="1.5" height="40"/>
+            <rect x="80" width="3" height="40"/>
+            <rect x="85" width="1" height="40"/>
+            <rect x="89" width="2" height="40"/>
+            <rect x="93" width="1.5" height="40"/>
+            <rect x="99" width="3" height="40"/>
+            <rect x="104" width="1" height="40"/>
+            <rect x="108" width="2" height="40"/>
+            <rect x="112" width="1.5" height="40"/>
+            <rect x="118" width="3" height="40"/>
+            <rect x="123" width="1" height="40"/>
+            <rect x="127" width="2" height="40"/>
+            <rect x="131" width="1.5" height="40"/>
+            <rect x="137" width="3" height="40"/>
+            <rect x="142" width="1" height="40"/>
+            <rect x="146" width="2" height="40"/>
+            <rect x="150" width="1.5" height="40"/>
+            <rect x="156" width="2.5" height="40"/>
+          </g>
+        </svg>
+      </div>
+      <p class="stub-id">PRAGMATA · LUNAR TRANSFER</p>
+      <span class="stub-stamp" aria-hidden="true">GIFT<br>UNLOCKED</span>
+    </aside>
+  </div>
+</dialog>
+
+<!-- ============================ 太空 EVA 恶搞弹窗 ============================ -->
+<dialog class="prank-dialog" id="prankDialog" aria-label="太空 EVA 系统警告">
+  <div class="prank-scene" id="prankScene">
+    <div class="prank-space" aria-hidden="true"></div>
+    <div class="prank-stars" aria-hidden="true"></div>
+    <div class="prank-earth" aria-hidden="true"></div>
+    <svg class="prank-moon" viewBox="0 0 1440 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="prankMoonFill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#26333b"/>
+          <stop offset=".42" stop-color="#131e26"/>
+          <stop offset="1" stop-color="#050b10"/>
+        </linearGradient>
+        <linearGradient id="prankMoonRim" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#9ef7ef" stop-opacity="0"/>
+          <stop offset=".35" stop-color="#c9f7f1" stop-opacity=".45"/>
+          <stop offset=".72" stop-color="#9ef7ef" stop-opacity=".15"/>
+          <stop offset="1" stop-color="#9ef7ef" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <path d="M0 250 C140 220 270 196 430 206 C600 217 690 156 840 144 C1010 130 1120 184 1270 190 C1340 193 1395 183 1440 170 L1440 320 L0 320 Z" fill="url(#prankMoonFill)"/>
+      <path d="M0 250 C140 220 270 196 430 206 C600 217 690 156 840 144 C1010 130 1120 184 1270 190 C1340 193 1395 183 1440 170" fill="none" stroke="url(#prankMoonRim)" stroke-width="1.6"/>
+      <g fill="#111c24" opacity=".8">
+        <ellipse cx="205" cy="282" rx="80" ry="20"/>
+        <ellipse cx="506" cy="262" rx="58" ry="15"/>
+        <ellipse cx="790" cy="250" rx="90" ry="20"/>
+        <ellipse cx="1125" cy="278" rx="122" ry="28"/>
+      </g>
+      <g fill="#2a3a42" opacity=".45">
+        <ellipse cx="288" cy="229" rx="46" ry="10"/>
+        <ellipse cx="706" cy="205" rx="34" ry="8"/>
+        <ellipse cx="1010" cy="192" rx="52" ry="11"/>
+        <ellipse cx="1260" cy="219" rx="28" ry="7"/>
+      </g>
+      <g fill="#9ef7ef" opacity=".18">
+        <circle cx="835" cy="142" r="2"/>
+        <circle cx="760" cy="120" r="1.4"/>
+        <circle cx="930" cy="170" r="1.6"/>
+      </g>
+    </svg>
+    <div class="prank-reticle" aria-hidden="true"></div>
+
+    <div class="prank-hud prank-hud-top" aria-hidden="true">
+      <span><i class="prank-hud-dot"></i>EVA-07 · 月面行走舱外视角</span>
+      <span class="prank-hud-mid">CAM 01 · LIVE</span>
+      <span>O₂ 93% · LINK LOST</span>
+    </div>
+    <div class="prank-hud prank-hud-bottom" aria-hidden="true">
+      <span>HELMET VISOR · −173°C / 0.00 kPa</span>
+      <span>CDK COPY PROTOCOL</span>
+    </div>
+
+    <section class="prank-boot" id="prankBoot" aria-label="ERROR 系统警告">
+      <p class="prank-boot-kicker">CDK COPY MODULE // FATAL EXCEPTION</p>
+      <div class="prank-boot-error" aria-hidden="true">ERROR</div>
+      <h2 class="prank-boot-title">系统警告</h2>
+      <p class="prank-boot-desc">复制协议失去响应 · 航天服生命维持系统已接管屏幕</p>
+      <div class="prank-boot-bar" aria-hidden="true"><i></i></div>
+      <p class="prank-boot-code" aria-hidden="true">0x00CDK · SECTOR 0x7F · NO CARRIER</p>
+    </section>
+
+    <div class="prank-windows" id="prankWindows" aria-hidden="true"></div>
+
+    <section class="prank-prompt" id="prankPrompt" hidden aria-label="系统错误对话框">
+      <header class="prank-prompt-bar">
+        <span class="prank-prompt-title"><i aria-hidden="true"></i>ERROR 系统警告</span>
+        <span class="prank-prompt-controls" aria-hidden="true"><i></i><i></i><i></i></span>
+      </header>
+      <div class="prank-prompt-body">
+        <span class="prank-prompt-icon" aria-hidden="true">!</span>
+        <div>
+          <p class="prank-prompt-lead">CDK COPY MODULE // FAILED</p>
+          <p class="prank-prompt-message" id="prankPromptMessage">sorry，我搞砸了，只能重启了。</p>
+        </div>
+      </div>
+      <div class="prank-caption" id="prankCaption" role="status" aria-live="polite"></div>
+      <div class="prank-prompt-actions">
+        <button class="prank-btn prank-btn-yes" id="prankYes" type="button">yes</button>
+        <button class="prank-btn prank-btn-no" id="prankNo" type="button">no</button>
+      </div>
+      <p class="prank-prompt-foot" aria-hidden="true">AWAITING OPERATOR INPUT · 请选择以继续</p>
+    </section>
+
+    <div class="prank-gestures" id="prankGestures" aria-hidden="true"></div>
+
+    <div class="prank-visor" aria-hidden="true"></div>
+    <div class="prank-glare" aria-hidden="true"></div>
+    <div class="prank-scanlines" aria-hidden="true"></div>
+    <div class="sr-only" id="prankAnnouncer" role="status" aria-live="polite"></div>
+  </div>
+</dialog>
+
+<div class="sr-only" id="liveRegion" aria-live="polite" aria-atomic="true"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  /* ========================================================================
+     ✏️ 只需要改这里：把礼物信息换成你的
+     - to       收件人（好友的名字 / 昵称）
+     - from     你的署名
+     - cdk      真实的游戏激活密钥（保持原样，不要删掉横线）
+     - year     年份
+     - message  写在便签上的话（可以换行）
+     - ps       便签末尾的附言
+     ======================================================================== */
+  const GIFT_CONFIG = {
+    to: "亲爱的朋友",
+    from: "你的名字",
+    cdk: "GBCBF-20WQC-TG2EA",
+    year: "2026",
+    game: "识质存在",
+    message: "圣诞快乐！月球很远，但礼物很近。愿《识质存在》里的每一次解密都有惊无险，每一段旅程都有同伴并肩。这个冬天，把来自月面的惊喜送给你。",
+    ps: "P.S. 雪是特效，但礼物是真的。"
+  };
+  /* ====================================================================== */
+
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+
+  const CONFIG = {
+    to: String(GIFT_CONFIG.to || "").trim() || "亲爱的朋友",
+    from: String(GIFT_CONFIG.from || "").trim() || "你的名字",
+    cdk: String(GIFT_CONFIG.cdk || "").trim(),
+    year: String(GIFT_CONFIG.year || new Date().getFullYear()),
+    game: String(GIFT_CONFIG.game || "识质存在").trim(),
+    message: String(GIFT_CONFIG.message || "").trim(),
+    ps: String(GIFT_CONFIG.ps || "").trim()
+  };
+
+  /* ---------- 文本绑定 ---------- */
+  $$("[data-bind]").forEach((el) => {
+    const key = el.dataset.bind;
+    if (Object.prototype.hasOwnProperty.call(CONFIG, key)) el.textContent = CONFIG[key];
+  });
+  $$("[data-year]").forEach((el) => { el.textContent = CONFIG.year; });
+
+  if (!CONFIG.cdk || /X{3,}/i.test(CONFIG.cdk)) {
+    console.warn("[圣诞贺卡] 还没有填写真实的 CDK。请打开 HTML 文件，修改 GIFT_CONFIG.cdk。");
+  }
+
+  const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let reducedMotion = motionQuery.matches;
+
+  /* ========================================================================
+     1. 星雪画布
+     ======================================================================== */
+  const canvas = $("#sky");
+  const ctx = canvas.getContext("2d");
+  const starPalette = ["#eefffd", "#d9f7f3", "#fff1d6", "#ffffff"];
+  let viewW = 0;
+  let viewH = 0;
+  let dpr = 1;
+  let stars = [];
+  let flakes = [];
+  let shootingStar = null;
+  let shootingTimer = 2.6;
+  let canvasTime = 0;
+  let lastFrame = 0;
+  let rafId = 0;
+
+  function makeStar() {
+    return {
+      x: Math.random(),
+      y: Math.random(),
+      r: 0.5 + Math.random() * 1.25,
+      alpha: 0.28 + Math.random() * 0.62,
+      speed: 0.35 + Math.random() * 1.4,
+      phase: Math.random() * Math.PI * 2,
+      color: starPalette[Math.floor(Math.random() * starPalette.length)],
+      glint: Math.random() > 0.88
+    };
+  }
+
+  function makeFlake(randomY) {
+    return {
+      x: Math.random(),
+      y: randomY ? Math.random() : -0.04,
+      r: 0.7 + Math.random() * 2.1,
+      speed: 18 + Math.random() * 52,
+      sway: 8 + Math.random() * 22,
+      phase: Math.random() * Math.PI * 2,
+      alpha: 0.3 + Math.random() * 0.6
+    };
+  }
+
+  function seedCanvas() {
+    const starCount = Math.max(80, Math.min(240, Math.round((viewW * viewH) / 6500)));
+    const flakeCount = Math.min(130, Math.max(28, Math.round((viewW * viewH) / 12000)));
+    stars = Array.from({ length: starCount }, makeStar);
+    flakes = Array.from({ length: flakeCount }, () => makeFlake(true));
+  }
+
+  function resizeCanvas() {
+    viewW = window.innerWidth;
+    viewH = window.innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(viewW * dpr);
+    canvas.height = Math.round(viewH * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    seedCanvas();
+    if (reducedMotion) drawCanvasFrame(0, 0, false);
+  }
+
+  function drawCanvasFrame(time, delta, animate) {
+    ctx.clearRect(0, 0, viewW, viewH);
+
+    // 星星
+    for (const s of stars) {
+      const twinkle = animate ? 0.68 + 0.32 * Math.sin(time * s.speed + s.phase) : 0.86;
+      const x = s.x * viewW;
+      const y = s.y * viewH;
+      ctx.globalAlpha = s.alpha * twinkle;
+      ctx.fillStyle = s.color;
+      ctx.beginPath();
+      ctx.arc(x, y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+      if (s.glint) {
+        ctx.globalAlpha = s.alpha * twinkle * 0.35;
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = 0.7;
+        ctx.beginPath();
+        ctx.moveTo(x - s.r * 3.2, y);
+        ctx.lineTo(x + s.r * 3.2, y);
+        ctx.moveTo(x, y - s.r * 3.2);
+        ctx.lineTo(x, y + s.r * 3.2);
+        ctx.stroke();
+      }
+    }
+
+    if (!animate) {
+      ctx.globalAlpha = 1;
+      return;
+    }
+
+    // 流星
+    shootingTimer -= delta;
+    if (!shootingStar && shootingTimer <= 0) {
+      const fromRight = Math.random() > 0.25;
+      shootingStar = {
+        x: (fromRight ? 0.55 + Math.random() * 0.4 : 0.1 + Math.random() * 0.35) * viewW,
+        y: (0.05 + Math.random() * 0.3) * viewH,
+        vx: -(340 + Math.random() * 180),
+        vy: 120 + Math.random() * 110,
+        life: 0,
+        duration: 0.8 + Math.random() * 0.35
+      };
+      shootingTimer = 5 + Math.random() * 6;
+    }
+    if (shootingStar) {
+      shootingStar.life += delta;
+      shootingStar.x += shootingStar.vx * delta;
+      shootingStar.y += shootingStar.vy * delta;
+      const progress = shootingStar.life / shootingStar.duration;
+      const fade = Math.sin(Math.PI * Math.min(1, progress));
+      const tail = 0.2;
+      const tx = shootingStar.x - shootingStar.vx * tail;
+      const ty = shootingStar.y - shootingStar.vy * tail;
+      const grad = ctx.createLinearGradient(shootingStar.x, shootingStar.y, tx, ty);
+      grad.addColorStop(0, `rgba(229,255,251,${0.85 * fade})`);
+      grad.addColorStop(1, "rgba(229,255,251,0)");
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 1.5;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(shootingStar.x, shootingStar.y);
+      ctx.lineTo(tx, ty);
+      ctx.stroke();
+      if (progress >= 1) shootingStar = null;
+    }
+
+    // 雪
+    const wind = 8;
+    for (const f of flakes) {
+      f.y += f.speed * delta / viewH;
+      f.x += (wind + Math.sin(time * 0.55 + f.phase) * f.sway) * delta / viewW;
+      if (f.y > 1.045) {
+        Object.assign(f, makeFlake(false));
+        f.y = -0.04;
+      }
+      if (f.x > 1.04) f.x = -0.04;
+      if (f.x < -0.04) f.x = 1.04;
+      const x = f.x * viewW;
+      const y = f.y * viewH;
+      ctx.globalAlpha = f.alpha;
+      ctx.fillStyle = "rgba(242,255,252,1)";
+      ctx.beginPath();
+      ctx.arc(x, y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+      if (f.r > 2.1) {
+        ctx.globalAlpha = f.alpha * 0.16;
+        ctx.beginPath();
+        ctx.arc(x, y, f.r * 2.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function canvasLoop(now) {
+    rafId = requestAnimationFrame(canvasLoop);
+    if (document.hidden) {
+      lastFrame = now;
+      return;
+    }
+    if (!lastFrame) lastFrame = now;
+    const delta = Math.min(0.05, Math.max(0, (now - lastFrame) / 1000));
+    lastFrame = now;
+    canvasTime += delta;
+    drawCanvasFrame(canvasTime, delta, true);
+  }
+
+  function syncCanvasMotion() {
+    cancelAnimationFrame(rafId);
+    rafId = 0;
+    if (reducedMotion) {
+      drawCanvasFrame(0, 0, false);
+    } else {
+      lastFrame = performance.now();
+      rafId = requestAnimationFrame(canvasLoop);
+    }
+  }
+
+  window.addEventListener("resize", () => {
+    window.clearTimeout(resizeCanvas._timer);
+    resizeCanvas._timer = window.setTimeout(() => {
+      resizeCanvas();
+      if (reducedMotion) drawCanvasFrame(0, 0, false);
+    }, 120);
+  }, { passive: true });
+
+  if (motionQuery.addEventListener) {
+    motionQuery.addEventListener("change", (event) => {
+      reducedMotion = event.matches;
+      if (reducedMotion) drawCanvasFrame(0, 0, false);
+      syncCanvasMotion();
+    });
+  }
+
+  resizeCanvas();
+  syncCanvasMotion();
+
+  /* ========================================================================
+     2. 雪景球里的雪
+     ======================================================================== */
+  const orbSnow = $("#orbSnow");
+  if (orbSnow) {
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < 17; i++) {
+      const flake = document.createElement("i");
+      flake.style.setProperty("--x", (8 + Math.random() * 84).toFixed(1) + "%");
+      flake.style.setProperty("--r", (2 + Math.random() * 3.2).toFixed(1) + "px");
+      flake.style.setProperty("--d", (7 + Math.random() * 7).toFixed(1) + "s");
+      flake.style.setProperty("--delay", (-Math.random() * 12).toFixed(1) + "s");
+      flake.style.setProperty("--drift", (Math.random() * 34 - 17).toFixed(0) + "px");
+      flake.style.setProperty("--o", (0.38 + Math.random() * 0.5).toFixed(2));
+      frag.appendChild(flake);
+    }
+    orbSnow.appendChild(frag);
+  }
+
+  /* ========================================================================
+     3. 背景音乐（Web Audio 合成的八音盒版 Jingle Bells）
+     只提前一小段排程，并用轻量回声代替卷积混响，避免整段预生成和
+     后台标签 / 手机上因定时器延迟造成的丢拍、爆音。
+     ======================================================================== */
+  function createMusic() {
+    const AudioCtor = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtor) return null;
+
+    const BEAT = 0.56;
+    // 12 小节循环（约 26.9 秒）。第二段旋律从第 24 拍进入，不再在段落之间留出 8 拍空白。
+    const LOOP_BEATS = 48;
+    const LOOP_SECONDS = LOOP_BEATS * BEAT;
+    const LOOKAHEAD = 1.5;
+    const TICK_MS = 140;
+    const START_DELAY = 0.1;
+    const MIN_LEAD = 0.04;
+    const MASTER_VOLUME = 0.28;
+    const TARGET_VOLUME = MASTER_VOLUME;
+
+    let audioCtx = null;
+    let master = null;
+    let session = null;
+    let playing = false;
+
+    const SEMITONES = { C: 0, "C#": 1, D: 2, "D#": 3, E: 4, F: 5, "F#": 6, G: 7, "G#": 8, A: 9, "A#": 10, B: 11 };
+    const freqCache = Object.create(null);
+    function noteFreq(name) {
+      if (freqCache[name]) return freqCache[name];
+      const match = /^([A-G]#?)(\d)$/.exec(name);
+      if (!match) return 440;
+      const midi = SEMITONES[match[1]] + (Number(match[2]) + 1) * 12;
+      const hz = 440 * Math.pow(2, (midi - 69) / 12);
+      freqCache[name] = hz;
+      return hz;
+    }
+
+    // [音名, 起始拍, 持续拍]
+    const MELODY = [
+      // 第一段
+      ["E4", 0, 1], ["E4", 1, 1], ["E4", 2, 1],
+      ["E4", 4, 1], ["E4", 5, 1], ["E4", 6, 1],
+      ["E4", 8, .5], ["G4", 8.5, .5], ["C4", 9, .5], ["D4", 9.5, .5], ["E4", 10, 2],
+      ["F4", 12, .5], ["F4", 12.5, .5], ["F4", 13, .5], ["F4", 13.5, .5], ["F4", 14, 1],
+      ["E4", 15, .5], ["E4", 15.5, .5], ["E4", 16, .5], ["E4", 16.5, .5],
+      ["D4", 17, .5], ["D4", 17.5, .5], ["E4", 18, .5], ["D4", 18.5, .5], ["G4", 19, 1.6],
+      // 第二段：前移 4 拍，与第一段末尾的 G 和弦衔接
+      ["E4", 24, 1], ["E4", 25, 1], ["E4", 26, 1],
+      ["E4", 28, 1], ["E4", 29, 1], ["E4", 30, 1],
+      ["E4", 32, .5], ["G4", 32.5, .5], ["C4", 33, .5], ["D4", 33.5, .5], ["E4", 34, 2],
+      ["F4", 36, .5], ["F4", 36.5, .5], ["F4", 37, .5], ["F4", 37.5, .5], ["F4", 38, 1],
+      ["E4", 39, .5], ["E4", 39.5, .5], ["E4", 40, .5], ["E4", 40.5, .5],
+      ["G4", 41, .5], ["G4", 41.5, .5], ["F4", 42, .5], ["D4", 42.5, .5], ["C4", 43, 2.4]
+    ];
+
+    const CHORDS = [
+      [0, 4, ["C3", "G3"]],
+      [4, 4, ["C3", "G3"]],
+      [8, 4, ["C3", "E3", "G3"]],
+      [12, 4, ["F3", "A3"]],
+      [16, 4, ["C3", "E3"]],
+      [20, 4, ["G3", "D4"]],
+      [24, 4, ["C3", "G3"]],
+      [28, 4, ["C3", "G3"]],
+      [32, 4, ["C3", "E3", "G3"]],
+      [36, 4, ["F3", "A3"]],
+      [40, 4, ["C3", "E3"]],
+      [44, 4, ["C3", "G3"]]
+    ];
+
+    // 所有音符按拍点排好序，供前瞻调度器逐个预约。
+    const EVENTS = [];
+    MELODY.forEach(([note, beat, beats]) => EVENTS.push({ type: "bell", beat, note, beats }));
+    CHORDS.forEach(([beat, beats, notes]) => EVENTS.push({ type: "pad", beat, beats, notes }));
+    EVENTS.sort((a, b) => a.beat - b.beat || (a.type === "pad" ? -1 : 1));
+
+    function ensureContext() {
+      if (audioCtx) return true;
+      try {
+        // 背景音乐不追求低延迟，让浏览器用更大的播放缓冲来吸收主线程抖动。
+        try {
+          audioCtx = new AudioCtor({ latencyHint: "playback" });
+        } catch (error) {
+          audioCtx = new AudioCtor();
+        }
+        master = audioCtx.createGain();
+        master.gain.value = 0;
+        master.connect(audioCtx.destination);
+        return true;
+      } catch (error) {
+        audioCtx = null;
+        master = null;
+        return false;
+      }
+    }
+
+    function createSession() {
+      const dry = audioCtx.createGain();
+      dry.gain.value = 1;
+      dry.connect(master);
+
+      const send = audioCtx.createGain();
+      send.gain.value = 0.38;
+
+      const wet = audioCtx.createGain();
+      wet.gain.value = 0.24;
+      wet.connect(master);
+
+      // 轻量立体声回声网络（交叉反馈的两条延迟线），代替开销大得多的卷积混响。
+      const delayL = audioCtx.createDelay(1);
+      const delayR = audioCtx.createDelay(1);
+      delayL.delayTime.value = 0.21;
+      delayR.delayTime.value = 0.29;
+      const dampL = audioCtx.createBiquadFilter();
+      dampL.type = "lowpass";
+      dampL.frequency.value = 2600;
+      dampL.Q.value = 0.6;
+      const dampR = audioCtx.createBiquadFilter();
+      dampR.type = "lowpass";
+      dampR.frequency.value = 1900;
+      dampR.Q.value = 0.6;
+      const fbL = audioCtx.createGain();
+      fbL.gain.value = 0.42;
+      const fbR = audioCtx.createGain();
+      fbR.gain.value = 0.42;
+
+      send.connect(delayL);
+      delayL.connect(dampL);
+      dampL.connect(fbL);
+      fbL.connect(delayR);
+      delayR.connect(dampR);
+      dampR.connect(fbR);
+      fbR.connect(delayL);
+
+      const nodes = [delayL, delayR, dampL, dampR, fbL, fbR, wet];
+      let panL = dampL;
+      let panR = dampR;
+      if (typeof audioCtx.createStereoPanner === "function") {
+        panL = audioCtx.createStereoPanner();
+        panR = audioCtx.createStereoPanner();
+        panL.pan.value = -0.55;
+        panR.pan.value = 0.55;
+        dampL.connect(panL);
+        dampR.connect(panR);
+        nodes.push(panL, panR);
+      }
+      panL.connect(wet);
+      panR.connect(wet);
+
+      return { dry, send, wet, nodes, timer: 0, loopStart: 0, eventIndex: 0 };
+    }
+
+    function ringBell(bus, note, when, beats) {
+      const frequency = noteFreq(note);
+      const duration = Math.min(2.0, Math.max(0.42, beats * BEAT * 1.2 + 0.5));
+      const envelope = audioCtx.createGain();
+      envelope.gain.setValueAtTime(0.0001, when);
+      envelope.gain.exponentialRampToValueAtTime(0.12, when + 0.012);
+      envelope.gain.exponentialRampToValueAtTime(0.0001, when + duration);
+      envelope.connect(bus.dry);
+      envelope.connect(bus.send);
+
+      const partials = [
+        { ratio: 1, gain: 1 },
+        { ratio: 2.006, gain: 0.19 },
+        { ratio: 4.012, gain: 0.055 }
+      ];
+      for (const partial of partials) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = frequency * partial.ratio;
+        gain.gain.value = partial.gain;
+        osc.connect(gain);
+        gain.connect(envelope);
+        osc.start(when);
+        osc.stop(when + duration + 0.08);
+      }
+    }
+
+    function padChord(bus, chord, when, beats) {
+      const duration = beats * BEAT;
+      const padGain = audioCtx.createGain();
+      const peak = 0.032;
+      padGain.gain.setValueAtTime(0.0001, when);
+      padGain.gain.linearRampToValueAtTime(peak, when + 0.35);
+      padGain.gain.setValueAtTime(peak, when + Math.max(0.4, duration - 0.35));
+      padGain.gain.linearRampToValueAtTime(0.0001, when + duration + 0.25);
+      padGain.connect(bus.dry);
+      padGain.connect(bus.send);
+
+      for (const note of chord) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = noteFreq(note);
+        gain.gain.value = 0.45;
+        osc.connect(gain);
+        gain.connect(padGain);
+        osc.start(when);
+        osc.stop(when + duration + 0.35);
+      }
+    }
+
+    function scheduleTick(bus) {
+      if (session !== bus || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      const horizon = now + LOOKAHEAD;
+      let guard = 0;
+
+      while (guard < 512) {
+        guard += 1;
+        while (bus.eventIndex < EVENTS.length) {
+          const ev = EVENTS[bus.eventIndex];
+          const when = bus.loopStart + ev.beat * BEAT;
+          if (when >= horizon) {
+            bus.timer = window.setTimeout(() => scheduleTick(bus), TICK_MS);
+            return;
+          }
+          // 已经错过的音符直接跳过，绝不补播成一团。
+          if (when >= now + MIN_LEAD) {
+            if (ev.type === "bell") ringBell(bus, ev.note, when, ev.beats);
+            else padChord(bus, ev.notes, when, ev.beats);
+          }
+          bus.eventIndex += 1;
+        }
+
+        bus.eventIndex = 0;
+        bus.loopStart += LOOP_SECONDS;
+        // 页面被切走或设备休眠后，重新对齐到下一个未来的循环边界。
+        const minStart = now + START_DELAY;
+        if (bus.loopStart < minStart) {
+          bus.loopStart += Math.ceil((minStart - bus.loopStart) / LOOP_SECONDS) * LOOP_SECONDS;
+        }
+      }
+
+      bus.timer = window.setTimeout(() => scheduleTick(bus), TICK_MS);
+    }
+
+    function releaseSession(fadeFast) {
+      if (!session) return;
+      window.clearTimeout(session.timer);
+      session.timer = 0;
+      const old = session;
+      session = null;
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const fade = fadeFast ? 0.07 : 0.15;
+      try {
+        old.dry.gain.cancelScheduledValues(now);
+        old.dry.gain.setTargetAtTime(0.0001, now, fade);
+        old.send.gain.cancelScheduledValues(now);
+        old.send.gain.setTargetAtTime(0.0001, now, fade);
+        old.wet.gain.cancelScheduledValues(now);
+        old.wet.gain.setTargetAtTime(0.0001, now, fade);
+      } catch (error) { /* 忽略已断开的节点 */ }
+      window.setTimeout(() => {
+        try {
+          old.dry.disconnect();
+          old.send.disconnect();
+          old.nodes.forEach((node) => node.disconnect());
+        } catch (error) { /* 忽略 */ }
+      }, 900);
+    }
+
+    function start() {
+      if (!ensureContext()) return false;
+      try {
+        if (audioCtx.state !== "running" && typeof audioCtx.resume === "function") {
+          const resumed = audioCtx.resume();
+          if (resumed && typeof resumed.catch === "function") resumed.catch(() => {});
+        }
+      } catch (error) { /* 等待下一次用户手势重试 */ }
+      if (playing) return true;
+
+      try {
+        const now = audioCtx.currentTime;
+        master.gain.cancelScheduledValues(now);
+        master.gain.setTargetAtTime(TARGET_VOLUME, now, 0.2);
+
+        const bus = createSession();
+        bus.loopStart = now + START_DELAY;
+        session = bus;
+        playing = true;
+        scheduleTick(bus);
+        return true;
+      } catch (error) {
+        releaseSession(true);
+        playing = false;
+        return false;
+      }
+    }
+
+    function stop() {
+      if (!audioCtx) {
+        playing = false;
+        return;
+      }
+      try {
+        const now = audioCtx.currentTime;
+        releaseSession(true);
+        master.gain.cancelScheduledValues(now);
+        master.gain.setTargetAtTime(0.0001, now, 0.08);
+      } catch (error) { /* 静默失败 */ }
+      playing = false;
+    }
+
+    return {
+      get supported() { return Boolean(AudioCtor); },
+      get playing() { return playing; },
+      start,
+      stop
+    };
+  }
+
+  const music = createMusic() || { supported: false, playing: false, start: () => false, stop: () => {} };
+
+  /* ========================================================================
+     4. 页面交互状态
+     ======================================================================== */
+  const soundButton = $("#soundToggle");
+  const soundState = $("#soundState");
+  const openGiftButton = $("#openGift");
+  const openGiftText = $("#openGiftText");
+  const orbButton = $("#orbButton");
+  const globeStage = $("#globeStage");
+  const scanPercent = $("#scanPercent");
+  const scanTrack = $("#scanTrack");
+  const scanBar = $("#scanBar");
+  const scanStatus = $("#scanStatus");
+  const scanOverlay = $("#scanOverlay");
+  const dialog = $("#giftDialog");
+  const closeGiftButton = $("#closeGift");
+  const copyButton = $("#copyKey");
+  const copyText = $("#copyText");
+  const keyCode = $("#keyCode");
+  const keyA11y = $("#keyA11y");
+  const confettiLayer = $("#confettiLayer");
+  const liveRegion = $("#liveRegion");
+  const reopenGiftButton = $("#reopenGift");
+  const linkStatusWrap = $("#linkStatusWrap");
+  const linkStatus = $("#linkStatus");
+  const prankDialog = $("#prankDialog");
+  const prankScene = $("#prankScene");
+  const prankBoot = $("#prankBoot");
+  const prankWindows = $("#prankWindows");
+  const prankPrompt = $("#prankPrompt");
+  const prankCaption = $("#prankCaption");
+  const prankYes = $("#prankYes");
+  const prankNo = $("#prankNo");
+  const prankAnnouncer = $("#prankAnnouncer");
+  const prankGestures = $("#prankGestures");
+
+  const HINT_DEFAULT = "点击雪景球，也可以拆开礼物";
+  const HINT_REVEALED = "再次点击雪景球，随时查看礼物";
+
+  const SCAN_STEPS = [
+    { at: 0, percent: 9, text: "正在建立地月链路…" },
+    { at: 520, percent: 37, text: "正在解码礼物坐标…" },
+    { at: 1120, percent: 65, text: "正在核对收件人…" },
+    { at: 1720, percent: 89, text: "正在打包圣诞惊喜…" },
+    { at: 2240, percent: 100, text: "礼物已送达，正在开启…" }
+  ];
+
+  const state = {
+    revealed: false,
+    busy: false,
+    soundOn: Boolean(music.supported),
+    scanTimers: [],
+    finishTimer: 0,
+    lastTrigger: openGiftButton,
+    copyTimer: 0,
+    closeTimer: 0,
+    decodeRaf: 0,
+    decodeToken: 0,
+    confettiTimer: 0,
+    copying: false,
+    prankSeen: false,
+    pranking: false,
+    prankResolving: false,
+    prankTimers: [],
+    prankCloseTimer: 0,
+    prankResumeMusic: false
+  };
+
+  keyA11y.textContent = CONFIG.cdk ? `游戏激活密钥：${CONFIG.cdk}` : "游戏激活密钥尚未填写";
+  if (!CONFIG.cdk) {
+    copyButton.disabled = true;
+    copyText.textContent = "缺少密钥";
+  }
+
+  function syncSoundUI() {
+    if (!soundButton) return;
+    soundButton.hidden = !music.supported;
+    if (!music.supported) return;
+    soundButton.setAttribute("aria-pressed", String(state.soundOn));
+    soundButton.classList.toggle("is-on", state.soundOn);
+    soundButton.classList.toggle("is-playing", state.soundOn && music.playing);
+    soundState.textContent = state.soundOn ? "ON" : "OFF";
+  }
+
+  function startMusicIfNeeded() {
+    if (!state.soundOn || !music.supported) return;
+    music.start();
+    syncSoundUI();
+  }
+
+  if (soundButton) {
+    soundButton.addEventListener("click", () => {
+      if (!music.supported) return;
+      state.soundOn = !state.soundOn;
+      if (state.soundOn) music.start();
+      else music.stop();
+      syncSoundUI();
+    });
+  }
+  syncSoundUI();
+
+  function setScanUI(percent, text) {
+    scanPercent.textContent = String(Math.round(percent)).padStart(2, "0");
+    scanBar.style.width = `${Math.max(0, Math.min(100, percent))}%`;
+    if (typeof text === "string") scanStatus.textContent = text;
+  }
+
+  function clearScanTimers() {
+    state.scanTimers.forEach((id) => window.clearTimeout(id));
+    state.scanTimers = [];
+    window.clearTimeout(state.finishTimer);
+    state.finishTimer = 0;
+  }
+
+  function setBusyUI(busy) {
+    state.busy = busy;
+    openGiftButton.setAttribute("aria-disabled", String(busy));
+    openGiftButton.classList.toggle("is-busy", busy);
+    orbButton.setAttribute("aria-disabled", String(busy));
+    if (busy) openGiftText.textContent = "正在接收礼物…";
+    else openGiftText.textContent = state.revealed ? "再看一眼来自月球的礼物" : "拆开来自月球的礼物";
+  }
+
+  function updateRevealedUI() {
+    reopenGiftButton.hidden = false;
+    orbButton.setAttribute("aria-label", "再次打开来自月球的礼物");
+    linkStatusWrap.classList.add("is-delivered");
+    linkStatus.textContent = "GIFT · DELIVERED";
+    if (!state.busy) openGiftText.textContent = "再看一眼来自月球的礼物";
+    if (!state.busy) scanStatus.textContent = HINT_REVEALED;
+  }
+
+  function beginReveal(trigger) {
+    if (state.busy) return;
+    if (state.revealed) {
+      openGiftDialog(trigger);
+      return;
+    }
+    state.lastTrigger = trigger || openGiftButton;
+    startMusicIfNeeded();
+    clearScanTimers();
+    setBusyUI(true);
+    globeStage.classList.add("is-scanning");
+    scanTrack.classList.add("is-active");
+    setScanUI(0, "正在建立地月链路…");
+
+    if (reducedMotion) {
+      setScanUI(100, "礼物已送达，正在开启…");
+      state.finishTimer = window.setTimeout(() => finishReveal(), 260);
+      return;
+    }
+
+    SCAN_STEPS.forEach((step) => {
+      const id = window.setTimeout(() => setScanUI(step.percent, step.text), step.at);
+      state.scanTimers.push(id);
+    });
+    state.finishTimer = window.setTimeout(() => finishReveal(), SCAN_STEPS[SCAN_STEPS.length - 1].at + 480);
+  }
+
+  function finishReveal() {
+    clearScanTimers();
+    state.busy = false;
+    state.revealed = true;
+    globeStage.classList.remove("is-scanning");
+    scanTrack.classList.remove("is-active");
+    setScanUI(0, "");
+    scanBar.style.width = "0%";
+    setBusyUI(false);
+    scanStatus.textContent = HINT_REVEALED;
+    updateRevealedUI();
+    openGiftDialog(state.lastTrigger);
+  }
+
+  openGiftButton.addEventListener("click", () => beginReveal(openGiftButton));
+  orbButton.addEventListener("click", () => beginReveal(orbButton));
+  reopenGiftButton.addEventListener("click", () => {
+    if (state.busy) return;
+    if (state.revealed) openGiftDialog(reopenGiftButton);
+    else beginReveal(openGiftButton);
+  });
+
+  /* ========================================================================
+     5. 票券弹窗：密钥、复制、彩纸
+     ======================================================================== */
+  function launchConfetti() {
+    if (reducedMotion || !confettiLayer) return;
+    confettiLayer.innerHTML = "";
+    const colors = ["#ffd38d", "#ff5c66", "#9ef7ef", "#ffffff", "#ffa274", "#79d7cf", "#f7e8ca"];
+    const count = window.innerWidth < 640 ? 28 : 48;
+    for (let i = 0; i < count; i++) {
+      const piece = document.createElement("i");
+      piece.className = "confetti";
+      piece.style.setProperty("--x", (Math.random() * 100).toFixed(2) + "vw");
+      piece.style.setProperty("--w", (5 + Math.random() * 7).toFixed(1) + "px");
+      piece.style.setProperty("--h", (9 + Math.random() * 9).toFixed(1) + "px");
+      piece.style.setProperty("--color", colors[i % colors.length]);
+      piece.style.setProperty("--delay", (Math.random() * 0.38).toFixed(2) + "s");
+      piece.style.setProperty("--dur", (2.7 + Math.random() * 1.8).toFixed(2) + "s");
+      piece.style.setProperty("--drift", (Math.random() * 180 - 90).toFixed(0) + "px");
+      piece.style.setProperty("--rot", (Math.random() * 900 - 450).toFixed(0) + "deg");
+      piece.style.setProperty("--fall", (-14 - Math.random() * 12).toFixed(0) + "vh");
+      confettiLayer.appendChild(piece);
+    }
+    window.clearTimeout(state.confettiTimer);
+    state.confettiTimer = window.setTimeout(() => {
+      if (confettiLayer) confettiLayer.innerHTML = "";
+    }, 5200);
+  }
+
+  function finishKeyDecode() {
+    state.decodeToken += 1;
+    cancelAnimationFrame(state.decodeRaf);
+    state.decodeRaf = 0;
+    keyCode.textContent = CONFIG.cdk || "未填写密钥";
+  }
+
+  function startKeyDecode() {
+    finishKeyDecode();
+    if (!CONFIG.cdk || reducedMotion) return;
+    const chars = Array.from(CONFIG.cdk);
+    const glyphs = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    keyCode.textContent = "";
+    const tokens = [];
+    for (const char of chars) {
+      const span = document.createElement("span");
+      if (char === "-" || char === " ") span.textContent = char;
+      else {
+        span.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
+        tokens.push({ span, char });
+      }
+      keyCode.appendChild(span);
+    }
+    const total = tokens.length;
+    if (!total) return;
+    const duration = Math.min(1400, 620 + total * 26);
+    const start = performance.now();
+    const token = ++state.decodeToken;
+    function tick(now) {
+      if (token !== state.decodeToken || !dialog.open) return;
+      const progress = Math.min(1, (now - start) / duration);
+      const revealedCount = Math.floor(progress * total);
+      for (let i = 0; i < total; i++) {
+        if (i < revealedCount) tokens[i].span.textContent = tokens[i].char;
+        else if (Math.random() < 0.34) tokens[i].span.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
+      }
+      if (progress < 1) state.decodeRaf = requestAnimationFrame(tick);
+      else {
+        keyCode.textContent = CONFIG.cdk;
+        state.decodeRaf = 0;
+      }
+    }
+    state.decodeRaf = requestAnimationFrame(tick);
+  }
+
+  function resetCopyUI() {
+    window.clearTimeout(state.copyTimer);
+    state.copyTimer = 0;
+    copyButton.classList.remove("is-copied");
+    if (CONFIG.cdk) copyText.textContent = "复制密钥";
+    liveRegion.textContent = "";
+  }
+
+  function selectKeyText() {
+    try {
+      const range = document.createRange();
+      range.selectNodeContents(keyCode);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+    } catch (error) { /* 忽略选择失败 */ }
+  }
+
+  async function copyTextToClipboard(text) {
+    let copied = false;
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(text);
+        copied = true;
+      } catch (error) {
+        copied = false;
+      }
+    }
+    if (copied) return true;
+
+    // 兼容本地 file:// 或剪贴板 API 不可用的情况
+    const textarea = document.createElement("textarea");
+    textarea.value = text;
+    textarea.setAttribute("readonly", "");
+    textarea.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0;";
+    const host = dialog && dialog.open ? dialog : document.body;
+    host.appendChild(textarea);
+    textarea.focus();
+    textarea.select();
+    textarea.setSelectionRange(0, text.length);
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (error) { ok = false; }
+    textarea.remove();
+    return ok;
+  }
+
+  /* ========================================================================
+     5A. 太空 EVA 恶搞：复制 CDK 后接管“航天服屏幕”
+     ======================================================================== */
+  // 改成 false 就完全关闭彩蛋；PRANK_ONCE 控制是否每次打开页面只恶搞第一次。
+  const PRANK_ENABLED = true;
+  const PRANK_ONCE = true;
+
+  const PRANK_SPOTS_WIDE = [
+    [0.015, 0.10, -3],
+    [0.75, 0.08, 2.4],
+    [0.09, 0.55, 2],
+    [0.78, 0.53, -2.2],
+    [0.35, 0.02, -1.2],
+    [0.62, 0.02, 1.2],
+    [0.01, 0.33, 1.6],
+    [0.82, 0.31, -1.4],
+    [0.20, 0.71, -2.4],
+    [0.68, 0.70, 2.4],
+    [0.44, 0.29, 1],
+    [0.41, 0.58, -1.5],
+    [0.55, 0.17, -2]
+  ];
+
+  const PRANK_WINDOW_COPY = [
+    { text: "CDK 已复制到剪贴板", percent: 100, bad: false },
+    { text: "剪贴板写入完成", percent: 100, bad: false },
+    { text: "CDK 复制完成 1/1", percent: 100, bad: false },
+    { text: "CDK 已在剪贴板中", percent: 100, bad: false },
+    { text: "写入剪贴板成功", percent: 100, bad: false },
+    { text: "CDK 复制 (重试 3/12)", percent: 68, bad: true },
+    { text: "正在复制 CDK…", percent: 42, bad: false },
+    { text: "CDK 缓冲区溢出", percent: 91, bad: true },
+    { text: "剪贴板已接收", percent: 100, bad: false },
+    { text: "CDK 复制完成 ×2", percent: 100, bad: false },
+    { text: "CDK 缓存已同步", percent: 87, bad: false },
+    { text: "剪贴板队列堵塞", percent: 55, bad: true },
+    { text: "CDK 已复制", percent: 100, bad: false }
+  ];
+
+  const PRANK_GESTURE_GLYPH = "🖕";
+
+  function hidePrankGestures() {
+    if (!prankGestures) return;
+    prankGestures.classList.remove("is-in");
+    prankGestures.replaceChildren();
+  }
+
+  function showPrankGestures() {
+    if (!prankGestures || !prankScene) return;
+    hidePrankGestures();
+    const rect = prankScene.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const narrow = rect.width <= 700;
+    const ratio = Math.max(0.55, rect.width / Math.max(1, rect.height));
+    const columns = Math.max(4, Math.round(Math.sqrt((narrow ? 28 : 46) * ratio)));
+    const rows = narrow ? 7 : 6;
+    const total = columns * rows;
+    const fragment = document.createDocumentFragment();
+    for (let i = 0; i < total; i += 1) {
+      const column = i % columns;
+      const row = Math.floor(i / columns);
+      const glyph = document.createElement("span");
+      glyph.className = "prank-gesture";
+      glyph.textContent = PRANK_GESTURE_GLYPH;
+      glyph.style.left = `${(((column + 0.5) / columns) * 100 + (Math.random() - 0.5) * (44 / columns)).toFixed(2)}%`;
+      glyph.style.top = `${(((row + 0.5) / rows) * 100 + (Math.random() - 0.5) * (42 / rows)).toFixed(2)}%`;
+      glyph.style.setProperty("--rot", `${(Math.random() * 52 - 26).toFixed(1)}deg`);
+      glyph.style.setProperty("--scale", `${(0.82 + Math.random() * 0.5).toFixed(2)}`);
+      glyph.style.setProperty("--delay", `${Math.round(i * (narrow ? 16 : 9))}ms`);
+      fragment.appendChild(glyph);
+    }
+    prankGestures.appendChild(fragment);
+    prankGestures.classList.add("is-in");
+  }
+
+  function clearPrankTimers() {
+    state.prankTimers.forEach((timer) => window.clearTimeout(timer));
+    state.prankTimers = [];
+  }
+
+  function restorePrankMusic() {
+    if (state.prankResumeMusic && state.soundOn) music.start();
+    state.prankResumeMusic = false;
+    syncSoundUI();
+  }
+
+  function getPrankKeySnippet() {
+    const raw = String(CONFIG.cdk || "");
+    if (!raw) return "NO CDK";
+    if (raw.length <= 12) return raw;
+    return `${raw.slice(0, 4)}…${raw.slice(-4)}`;
+  }
+
+  // 先临时把隐藏的对话框显示出来量一下高度，手机端据此把假窗口排在它上方。
+  function measurePrankPrompt() {
+    if (!prankPrompt) return null;
+    const wasHidden = prankPrompt.hidden;
+    const oldVisibility = prankPrompt.style.visibility;
+    prankPrompt.hidden = false;
+    prankPrompt.style.visibility = "hidden";
+    const rect = prankPrompt.getBoundingClientRect();
+    prankPrompt.style.visibility = oldVisibility;
+    prankPrompt.hidden = wasHidden;
+    return rect;
+  }
+
+  function getPrankWindowPlan() {
+    if (!prankScene) return { mode: "scatter", total: 13 };
+    const rect = prankScene.getBoundingClientRect();
+    if (rect.width <= 700) {
+      const promptRect = measurePrankPrompt();
+      const topMin = 36;
+      const bottomLimit = promptRect
+        ? Math.max(topMin + 110, promptRect.top - 16)
+        : Math.max(topMin + 110, rect.height * 0.52);
+      const slot = 108;
+      const rows = Math.max(1, Math.min(4, Math.floor((bottomLimit - topMin + 10) / slot)));
+      return {
+        mode: "grid",
+        rows,
+        total: Math.min(8, rows * 2),
+        topMin,
+        bottomLimit
+      };
+    }
+    return { mode: "scatter", total: rect.width >= 1200 ? 13 : 10 };
+  }
+
+  function createPrankWindow(index) {
+    const copy = PRANK_WINDOW_COPY[index % PRANK_WINDOW_COPY.length];
+    const win = document.createElement("div");
+    win.className = `prank-window${copy.bad ? " is-bad" : ""}`;
+    win.style.zIndex = String(index + 1);
+    win.innerHTML =
+      `<div class="prank-window-bar">` +
+        `<span class="prank-window-title"><span class="prank-window-icon">C</span>CDK 复制</span>` +
+        `<span class="prank-window-x">×</span>` +
+      `</div>` +
+      `<div class="prank-window-body">` +
+        `<div class="prank-window-row"><span>${copy.text}</span><span>${copy.percent}%</span></div>` +
+        `<code class="prank-window-key"></code>` +
+        `<div class="prank-window-meter"><i style="--p:${copy.percent}%"></i></div>` +
+      `</div>`;
+    win.querySelector(".prank-window-key").textContent = getPrankKeySnippet();
+    return win;
+  }
+
+  function placePrankWindow(win, index, plan) {
+    if (!prankScene) return;
+    const sceneRect = prankScene.getBoundingClientRect();
+    const pad = 8;
+    const width = win.offsetWidth;
+    const height = win.offsetHeight;
+
+    if (plan.mode === "grid") {
+      const column = index % 2;
+      const row = Math.floor(index / 2);
+      const left = column === 0 ? pad : Math.max(pad, sceneRect.width - width - pad);
+      const rowHeight = (plan.bottomLimit - plan.topMin) / plan.rows;
+      const centerY = plan.topMin + rowHeight * (row + 0.5);
+      const top = Math.max(pad, Math.min(centerY - height / 2, sceneRect.height - height - pad));
+      const tilt = (column === 0 ? -1 : 1) * (1.4 + ((index * 7) % 12) / 10);
+      win.style.left = `${Math.round(left)}px`;
+      win.style.top = `${Math.round(top)}px`;
+      win.style.setProperty("--tilt", `${tilt.toFixed(2)}deg`);
+      return;
+    }
+
+    const spot = PRANK_SPOTS_WIDE[index % PRANK_SPOTS_WIDE.length];
+    const topPad = Math.max(34, sceneRect.height * 0.04);
+    const bottomPad = Math.max(44, sceneRect.height * 0.055);
+    const maxX = Math.max(pad, sceneRect.width - width - pad);
+    const maxY = Math.max(topPad, sceneRect.height - height - bottomPad);
+    const x = pad + spot[0] * Math.max(0, maxX - pad);
+    const y = topPad + spot[1] * Math.max(0, maxY - topPad);
+    win.style.left = `${Math.round(x)}px`;
+    win.style.top = `${Math.round(y)}px`;
+    win.style.setProperty("--tilt", `${spot[2]}deg`);
+  }
+
+  function spawnPrankWindow(index, plan) {
+    if (!prankDialog || !prankDialog.open || !prankWindows) return;
+    const win = createPrankWindow(index);
+    prankWindows.appendChild(win);
+    placePrankWindow(win, index, plan);
+  }
+
+  function showPrankPrompt() {
+    if (!prankDialog || !prankDialog.open || !prankPrompt || !prankScene || prankScene.classList.contains("is-closing")) return;
+    prankPrompt.hidden = false;
+    if (prankAnnouncer) prankAnnouncer.textContent = "ERROR 系统警告。sorry，我搞砸了，只能重启了。";
+    window.requestAnimationFrame(() => {
+      if (prankDialog.open) prankPrompt.classList.add("is-in");
+    });
+    if (prankNo) {
+      try { prankNo.focus({ preventScroll: true }); } catch (error) { prankNo.focus(); }
+    }
+  }
+
+  function schedulePrankCascade() {
+    if (!prankDialog || !prankDialog.open || !prankScene) return;
+    prankScene.classList.add("is-cascade");
+    if (prankBoot) prankBoot.setAttribute("aria-hidden", "true");
+    const plan = getPrankWindowPlan();
+    const step = reducedMotion ? 0 : 70;
+    for (let i = 0; i < plan.total; i += 1) {
+      if (step === 0) spawnPrankWindow(i, plan);
+      else state.prankTimers.push(window.setTimeout(() => spawnPrankWindow(i, plan), i * step));
+    }
+    const promptDelay = reducedMotion ? 120 : Math.max(0, (plan.total - 1) * step) + 300;
+    state.prankTimers.push(window.setTimeout(() => {
+      if (prankBoot) prankBoot.hidden = true;
+    }, reducedMotion ? 0 : 280));
+    state.prankTimers.push(window.setTimeout(showPrankPrompt, promptDelay));
+  }
+
+  function openPrankDialog() {
+    if (!prankDialog || prankDialog.open || state.pranking) return;
+    state.pranking = true;
+    state.prankResolving = false;
+    state.prankResumeMusic = Boolean(state.soundOn && music.supported && music.playing);
+    if (state.prankResumeMusic) {
+      music.stop();
+      syncSoundUI();
+    }
+    window.clearTimeout(state.copyTimer);
+    state.copyTimer = 0;
+    clearPrankTimers();
+    window.clearTimeout(state.prankCloseTimer);
+    state.prankCloseTimer = 0;
+    if (prankWindows) prankWindows.innerHTML = "";
+    hidePrankGestures();
+    if (prankBoot) {
+      prankBoot.hidden = false;
+      prankBoot.removeAttribute("aria-hidden");
+    }
+    if (prankPrompt) {
+      prankPrompt.hidden = true;
+      prankPrompt.classList.remove("is-in", "is-yes");
+    }
+    if (prankCaption) prankCaption.replaceChildren();
+    if (prankScene) prankScene.classList.remove("is-cascade", "is-closing");
+    if (prankYes) prankYes.disabled = false;
+    if (prankNo) prankNo.disabled = false;
+    if (prankAnnouncer) prankAnnouncer.textContent = "ERROR 系统警告";
+    try {
+      if (typeof prankDialog.showModal === "function") prankDialog.showModal();
+      else prankDialog.setAttribute("open", "");
+    } catch (error) {
+      state.pranking = false;
+      restorePrankMusic();
+      return;
+    }
+    const bootDelay = reducedMotion ? 320 : 1050;
+    state.prankTimers.push(window.setTimeout(schedulePrankCascade, bootDelay));
+  }
+
+  function setPrankCaption(main, sub) {
+    if (!prankCaption) return;
+    prankCaption.replaceChildren();
+    const mainLine = document.createElement("span");
+    mainLine.className = "prank-caption-main";
+    mainLine.textContent = main;
+    const subLine = document.createElement("span");
+    subLine.className = "prank-caption-sub";
+    subLine.textContent = sub;
+    prankCaption.append(mainLine, subLine);
+    prankCaption.classList.remove("is-in");
+    void prankCaption.offsetWidth;
+    prankCaption.classList.add("is-in");
+  }
+
+  function finishPrankAsYes() {
+    if (!prankDialog || !prankDialog.open) return;
+    state.prankResolving = true;
+    if (prankYes) prankYes.disabled = true;
+    if (prankNo) prankNo.disabled = true;
+    if (prankPrompt) {
+      prankPrompt.classList.add("is-yes");
+    }
+    setPrankCaption("cool！man", "REBOOTING · 重启中");
+    if (prankAnnouncer) prankAnnouncer.textContent = "cool！man。";
+    window.clearTimeout(state.prankCloseTimer);
+    state.prankCloseTimer = window.setTimeout(() => closePrankDialog(), reducedMotion ? 550 : 1500);
+  }
+
+  function answerPrankNo() {
+    if (!prankDialog || !prankDialog.open || state.prankResolving) return;
+    state.prankResolving = true;
+    if (prankYes) prankYes.disabled = true;
+    if (prankNo) prankNo.disabled = true;
+    showPrankGestures();
+    if (prankAnnouncer) prankAnnouncer.textContent = "满屏鄙视手势。";
+    window.clearTimeout(state.prankCloseTimer);
+    state.prankTimers.push(window.setTimeout(() => {
+      hidePrankGestures();
+      finishPrankAsYes();
+    }, reducedMotion ? 450 : 1000));
+  }
+
+  function answerPrankYes() {
+    if (!prankDialog || !prankDialog.open || state.prankResolving) return;
+    hidePrankGestures();
+    finishPrankAsYes();
+  }
+
+  function finalizePrankClose() {
+    clearPrankTimers();
+    window.clearTimeout(state.prankCloseTimer);
+    state.prankCloseTimer = 0;
+    state.pranking = false;
+    state.prankResolving = false;
+    if (prankPrompt) {
+      prankPrompt.hidden = true;
+      prankPrompt.classList.remove("is-in", "is-yes");
+    }
+    hidePrankGestures();
+    if (prankWindows) prankWindows.innerHTML = "";
+    if (prankScene) prankScene.classList.remove("is-cascade", "is-closing");
+    if (prankBoot) {
+      prankBoot.hidden = false;
+      prankBoot.removeAttribute("aria-hidden");
+    }
+    if (prankCaption) prankCaption.replaceChildren();
+    if (prankYes) prankYes.disabled = false;
+    if (prankNo) prankNo.disabled = false;
+    restorePrankMusic();
+    if (dialog && dialog.open) {
+      if (copyButton.classList.contains("is-copied")) {
+        state.copyTimer = window.setTimeout(resetCopyUI, 2600);
+      } else if (copyText.textContent === "请手动复制") {
+        state.copyTimer = window.setTimeout(resetCopyUI, 5200);
+      }
+      window.requestAnimationFrame(() => {
+        try { copyButton.focus({ preventScroll: true }); } catch (error) { copyButton.focus(); }
+      });
+    }
+  }
+
+  function closePrankDialog() {
+    if (!prankDialog || !prankDialog.open) return;
+    if (prankScene && prankScene.classList.contains("is-closing")) return;
+    clearPrankTimers();
+    window.clearTimeout(state.prankCloseTimer);
+    state.prankCloseTimer = 0;
+    if (prankScene) prankScene.classList.add("is-closing");
+    const finish = () => {
+      if (!prankDialog.open) return;
+      if (typeof prankDialog.close === "function") prankDialog.close();
+      else {
+        prankDialog.removeAttribute("open");
+        finalizePrankClose();
+      }
+    };
+    if (reducedMotion) finish();
+    else state.prankCloseTimer = window.setTimeout(finish, 220);
+  }
+
+  if (prankDialog) {
+    if (prankYes) prankYes.addEventListener("click", answerPrankYes);
+    if (prankNo) prankNo.addEventListener("click", answerPrankNo);
+    prankDialog.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      closePrankDialog();
+    });
+    prankDialog.addEventListener("close", finalizePrankClose);
+  }
+
+  async function handleCopy() {
+    if (!CONFIG.cdk) {
+      liveRegion.textContent = "还没有填写游戏激活密钥。";
+      return;
+    }
+    if (state.copying) return;
+    state.copying = true;
+    finishKeyDecode();
+    let ok = false;
+    try {
+      ok = await copyTextToClipboard(CONFIG.cdk);
+    } catch (error) {
+      ok = false;
+    }
+    state.copying = false;
+    window.clearTimeout(state.copyTimer);
+    if (ok) {
+      copyButton.classList.add("is-copied");
+      copyText.textContent = "已复制";
+      liveRegion.textContent = "密钥已复制到剪贴板。";
+      state.copyTimer = window.setTimeout(resetCopyUI, 2400);
+    } else {
+      selectKeyText();
+      copyText.textContent = "请手动复制";
+      liveRegion.textContent = "复制失败，密钥已为你选中，请按 Ctrl+C 或 Command+C 复制。";
+      state.copyTimer = window.setTimeout(resetCopyUI, 5000);
+    }
+    if (
+      PRANK_ENABLED && dialog && dialog.open && !dialog.classList.contains("is-closing") &&
+      (!PRANK_ONCE || !state.prankSeen)
+    ) {
+      state.prankSeen = true;
+      openPrankDialog();
+    }
+  }
+
+  copyButton.addEventListener("click", handleCopy);
+
+  function openGiftDialog(trigger) {
+    if (!dialog || dialog.open || state.busy) return;
+    state.lastTrigger = trigger || openGiftButton;
+    resetCopyUI();
+    document.documentElement.classList.add("modal-open");
+    window.clearTimeout(state.closeTimer);
+    dialog.classList.remove("is-closing");
+    dialog.classList.remove("is-open");
+    try {
+      if (typeof dialog.showModal === "function") dialog.showModal();
+      else dialog.setAttribute("open", "");
+    } catch (error) {
+      document.documentElement.classList.remove("modal-open");
+      return;
+    }
+    startKeyDecode();
+    launchConfetti();
+    requestAnimationFrame(() => {
+      dialog.classList.add("is-open");
+    });
+  }
+
+  function closeGiftDialog() {
+    if (!dialog || !dialog.open || dialog.classList.contains("is-closing")) return;
+    finishKeyDecode();
+    resetCopyUI();
+    dialog.classList.remove("is-open");
+    dialog.classList.add("is-closing");
+    window.clearTimeout(state.closeTimer);
+    const delay = reducedMotion ? 0 : 230;
+    state.closeTimer = window.setTimeout(() => {
+      if (dialog.open) {
+        if (typeof dialog.close === "function") dialog.close();
+        else dialog.removeAttribute("open");
+      }
+    }, delay);
+  }
+
+  if (dialog) {
+    closeGiftButton.addEventListener("click", closeGiftDialog);
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) closeGiftDialog();
+    });
+    dialog.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      closeGiftDialog();
+    });
+    dialog.addEventListener("close", () => {
+      window.clearTimeout(state.closeTimer);
+      state.closeTimer = 0;
+      dialog.classList.remove("is-open", "is-closing");
+      document.documentElement.classList.remove("modal-open");
+      finishKeyDecode();
+      resetCopyUI();
+      if (confettiLayer) confettiLayer.innerHTML = "";
+      window.clearTimeout(state.confettiTimer);
+      const trigger = state.lastTrigger;
+      if (trigger && document.contains(trigger) && !trigger.hidden) {
+        window.requestAnimationFrame(() => trigger.focus({ preventScroll: true }));
+      }
+    });
+  }
+
+  // 保险：每次从 bfcache 返回时恢复页面状态
+  window.addEventListener("pageshow", () => {
+    if (dialog && dialog.open) document.documentElement.classList.add("modal-open");
+  });
+})();
+</script>
+</body>
+</html>
